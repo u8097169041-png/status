@@ -6,7 +6,7 @@ import { addCrisis, crisisTick } from './crises';
 import { demography, total } from './demography';
 import { rulerTick } from './rulers';
 
-export { computeMight, formatMight, mightNumber, clash } from './might';
+export { computeMight, formatMight, mightNumber, clash, leadsNation } from './might';
 export { conscienceOf } from './rulers';
 
 const BASE_TENSION = 35;

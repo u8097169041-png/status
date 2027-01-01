@@ -15,7 +15,7 @@ const NOT_ACT = /\b(ich\s+(bin|habe|hab|war|will|möchte|kann|muss|darf|soll|wü
 const YOU = /\b(du|dich|dir|dein\w*|ihr|euch|euer\w*|sie bitte)\b/i;
 
 /** „Ich versuche, …“ und ähnliche Vorhaben sind immer Handlungen. */
-const TRY = /^ich\s+(versuch|probier|überred|schleich|versteck|sabotier|hack|schalte|durchsuch|such|belausch|knack|öffne|kletter|reparier|plane|organisier)/i;
+const TRY = /^ich\s+(versuch|probier|überred|schleich|versteck|sabotier|hack|schalte|durchsuch|such|belausch|knack|öffne|kletter|reparier|plane|organisier|senke|erhöhe|verdoppel|halbier|streiche|kürze|verbiete|verteil|baue|finanzier|versorg|überwach|zensier|erlaube|führe|halte|spreche|wende|löse|verhafte)/i;
 function isAct(s: string): boolean {
   if (/\?\s*$/.test(s) || NOT_ACT.test(s)) return false;
   if (TRY.test(s)) return true;

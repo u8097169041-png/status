@@ -193,6 +193,36 @@ export interface Globe {
   history: { week: number; population: number; tension: number; technology: number; warming: number }[]; // jährlich
 }
 
+// ---------- Volk: die ganze Menschheit in Gruppen ----------
+export type FolkKey = 'poor' | 'workers' | 'educated' | 'young' | 'wealthy';
+export type PolicyKey = 'tax' | 'welfare' | 'control' | 'propaganda';
+export interface FolkGroup {
+  key: FolkKey;
+  share: number; // Anteil am Gebiet, Summe je Gebiet = 1
+  lean: number; // eigene Grundhaltung dieser Gruppe hier, etwa -10..10
+  support: number; // 0..100 Zustimmung zur Führung
+  fear: number; // 0..100
+  mood: number; // 0..100
+  anger: number; // 0..100 Bereitschaft zum Aufbegehren
+}
+/** Ein Land, ein erobertes Gebiet oder der übrige Teil einer Weltregion. */
+export interface FolkArea {
+  key: string; // 'region:europe' | 'org:<Id>' | 'own:<PersonId>:<Region>'
+  name: string;
+  regionKey: string;
+  part: number; // Anteil an der Bevölkerung der Region; alle Gebiete einer Region ergeben 1
+  rulerId: Id | null; // herrschende Person aus der Simulation, sonst einheimische Regierung
+  sinceWeek: number; // Herrschaft seit
+  conquered: boolean;
+  policy: Record<PolicyKey, number>; // je 0..100
+  manual: boolean; // vom Nutzer festgelegt, die Person ändert es nicht selbst
+  groups: FolkGroup[];
+  lastUnrest: number; // Woche des letzten Protests oder Aufstands
+  freeUntil: number; // nach gelungenem Aufstand bis dahin nicht wieder zu erobern
+  history: { week: number; support: number; anger: number }[];
+}
+export interface Folk { areas: FolkArea[] }
+
 // ---------- Selbst spielen ----------
 /** Zeile im Szenenverlauf. 'say' = gesprochen (kräftig), 'act' = Handlung/Reaktion (gedämpft), 'info' = Folge/Systemhinweis. */
 export interface SceneLine {
@@ -322,6 +352,8 @@ export interface World {
   events: SimEvent[]; // aufsteigend, alltägliche werden bei Überlauf ausgedünnt
   nextId: number;
   globe: Globe;
+  /** ganze Bevölkerung in Gruppen; fehlt in älteren Welten und wird dann ergänzt */
+  folk?: Folk;
   /** vom Nutzer gesteuerte Person; sie entscheidet nicht selbst */
   controlledId: Id | null;
   scene: SceneLine[]; // höchstens 400

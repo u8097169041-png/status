@@ -5,6 +5,7 @@ import { clash, computeMight, populationLoss } from '../globe/index';
 import * as life from '../life/index';
 import * as mind from '../mind/index';
 import * as social from '../social/index';
+import { decree } from '../folk/index';
 import { UNLIMITED_MIGHT, type Person } from '../types';
 import { affect, damp, years } from './common';
 import type { DeedKey } from './parse';
@@ -221,6 +222,8 @@ export function doDeed(c: Ctx, key: DeedKey, text: string, me: Person, t: Person
   const near = t ? [t, ...others.filter((p) => p !== t)] : others;
   const one = (k: string, say = 0.6, act = 0.6): DeedResult => ({ reactions: near.slice(0, 1).map((p) => react(p, k, say, act)), info: [] });
   const run = ACTION[key];
+  const order = t ? null : decree(c, me, text);
+  if (order) return { reactions: near.slice(0, 1).map((p) => react(p, 'gesture', 0, 0.4)), info: order };
   switch (key) {
     case 'hit': case 'kill': return t ? violence(c, me, t, others, key === 'kill') : one('vice', 0.3, 0.8);
     case 'attack': return t ? ((me.powers?.length ?? 0) > 0 || me.might.total > 50 ? forces(c, me, t, others, true) : violence(c, me, t, others, false)) : forces(c, me, null, others, true);

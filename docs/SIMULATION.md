@@ -51,3 +51,11 @@ Gewalt und Missbrauch nur sachlich benannt. Suizid und Selbstverletzung werden n
 - `mind`: Bedürfnisse, Gefühle, Machtpsychologie, Ziele, Gewohnheiten, Traitdrift, Entscheidung (Softmax), Machtableitung; Handlungen: Bewältigung, Macht ausüben (bevorzugen, kontrollieren, ausbeuten, schützen), Auswege Schwacher (Bündnis, Beschwerde, Flucht, Rebellion, Unterwerfung), Selbstreflexion.
 - `life`: Schule/Studium/Ausbildung, Beruf, Geld, Konjunktur, Gesundheit, Altern, Tod, Schwangerschaft/Geburt, Gefängnis; Handlungen: lernen, schwänzen, arbeiten, kündigen, bewerben, gründen, sparen, Sport, Arzt/Therapie, Straftaten ohne Opferperson.
 - `social`: Beziehungen, Freundschaft, Liebe, Ehe, Trennung, Familie, Konflikt, Mobbing, Gerüchte, Neue von außen; Handlungen: reden, helfen, streiten, bloßstellen, lästern, sich verlieben, heiraten, versöhnen, rächen.
+
+## Volk in Gruppen (`sim/engine/folk`)
+
+Die ganze Menschheit steckt in Gebieten (10 Weltregionen, dazu beherrschte Länder und eroberte Gebiete) zu je fünf
+Gruppen mit eigener Zustimmung, Angst, Stimmung und Wut. Herrschende legen Steuern, Versorgung, Kontrolle und
+Propaganda fest; daraus folgen Proteste, Aufstände und Wahlen. Gerechnet wird alle vier Wochen.
+
+Nebenfiguren (nicht aus dem eigenen Text, weder herrschend noch deren Partner) entscheiden nur jede zweite Woche.

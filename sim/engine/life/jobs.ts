@@ -143,13 +143,14 @@ export const JOBS: readonly JobDef[] = [
   J('trainer', 'Trainer', '+', 'sport', 1, 'l', 1900, 46, 10, 0.3, 'sp', 'fitnesstrainer,fußballtrainer,tanzlehrer,yogalehrer,fahrlehrer'),
   // Politik
   J('councillor', 'Stadtrat', 'Stadträtin', 'politics', 2, 'n', 2600, 54, 38, 0.5, 'sl', 'gemeinderat,lokalpolitiker,kommunalpolitiker,ratsmitglied', SP),
+  J('head', 'Regierungschef', '+', 'politics', 5, 'n', 25000, 82, 85, 0.5, 'ls', 'bundeskanzler,bundeskanzlerin,kanzler,kanzlerin,premierminister,premierministerin,staatschef,staatschefin,staatspräsident,staatspräsidentin,präsident,präsidentin', { special: true, hours: 60 }),
   J('mayor', 'Bürgermeister', '+', 'politics', 3, 'n', 4900, 68, 58, 0.55, 'ls', 'oberbürgermeister,landrat,landrätin', { special: true, hours: 52 }),
   J('mp', 'Abgeordneter', 'Abgeordnete', 'politics', 4, 'n', 6800, 62, 64, 0.6, 'ls', 'politiker,bundestagsabgeordneter,bundestagsabgeordnete,senator,parteichef,parteivorsitzende,parteivorsitzender', { special: true, hours: 56 }),
   J('minister', 'Minister', '+', 'politics', 5, 'n', 10500, 66, 78, 0.65, 'ls', 'ministerpräsident,staatssekretär', { special: true, hours: 62 }),
   J('chancellor', 'Bundeskanzler', '+', 'politics', 5, 'n', 15000, 74, 91, 0.7, 'ls', 'kanzler,präsident,staatschef,regierungschef,premierminister', { special: true, hours: 68 }),
   J('lobbyist', 'Lobbyist', '+', 'politics', 3, 'b', 4800, 34, 46, 0.6, 'sb', 'lobby', SP),
   // Herrschaft
-  J('king', 'König', '+', 'rule', 5, 'n', 40000, 88, 95, 0.4, 'l', 'monarch,kaiser,sultan,zar,zarin,pharao,emir,herrscher,thron,alleinherrscher', SP),
+  J('king', 'König', '+', 'rule', 5, 'n', 40000, 88, 95, 0.4, 'l', 'weltherrscher,weltherrscherin,monarch,kaiser,sultan,zar,zarin,pharao,emir,herrscher,thron,alleinherrscher', SP),
   J('dictator', 'Diktator', '+', 'rule', 5, 'n', 60000, 45, 98, 0.45, 'lw', 'tyrann,despot,machthaber,führer,autokrat', SP),
   J('noble', 'Fürst', '+', 'rule', 4, 'n', 15000, 72, 72, 0.35, 'l', 'herzog,graf,gräfin,baron,prinz,prinzessin,adliger,adlige,lord,lady,statthalter,häuptling', SP),
   // Eigene Machtmittel: wer über Armeen, Maschinen oder Kräfte verfügt, sucht keine Anstellung

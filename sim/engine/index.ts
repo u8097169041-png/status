@@ -6,3 +6,4 @@ export * from './interventions';
 export * from './persona/index';
 export * from './globe/index';
 export * from './play/index';
+export * from './folk/index';

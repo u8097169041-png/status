@@ -5,7 +5,9 @@ import { autosave, flushSave } from './actions';
 import { errorText, getState, setState, toast, touch, type Baseline } from './store';
 
 const SLICE_MS = 12; // höchstens so lange je Bild rechnen
+const JUMP_SLICE_MS = 45; // beim Springen zählt Tempo, nicht flüssige Bewegung
 const RENDER_MS = 170; // Ansichten höchstens ~6-mal je Sekunde
+const JUMP_RENDER_MS = 700;
 const MAX_STEP_S = 0.25; // nach Pausen (Hintergrund-Tab) nicht nachholen
 export const TURN_IMPORTANCE = 60;
 const TURN_LIMIT = 52 * 20;
@@ -67,7 +69,7 @@ function start(mode: 'play' | 'jump' | 'turn', to: number) {
     let found: number | null = null;
     let moved = false;
     try {
-      while (credit >= 1 && performance.now() - t0 < SLICE_MS) {
+      while (credit >= 1 && performance.now() - t0 < (speed === Infinity ? JUMP_SLICE_MS : SLICE_MS)) {
         tick(w);
         credit--;
         moved = true;
@@ -83,7 +85,7 @@ function start(mode: 'play' | 'jump' | 'turn', to: number) {
       return;
     }
     if (end) { finish(mode, found); return; }
-    if (moved && t0 - rendered >= RENDER_MS) { rendered = t0; touch(); autosave(); }
+    if (moved && t0 - rendered >= (mode === 'play' ? RENDER_MS : JUMP_RENDER_MS)) { rendered = t0; touch(); autosave(); }
     nextFrame(frame);
   };
   nextFrame(frame);

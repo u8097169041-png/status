@@ -1,6 +1,7 @@
 /** Machtzahl: wie vielen Durchschnittsmenschen wäre jemand mit allem, was ihm gehorcht, gewachsen. */
 import { age, clamp, rel, sigmoid } from '../core';
 import { UNLIMITED_MIGHT, type Might, type OrgKind, type Person, type PowerSourceKind, type World } from '../types';
+import { folkFollowers } from '../folk/groups';
 import { claimsWorld } from './rulers';
 
 const MIN_MIGHT = 0.05;
@@ -30,6 +31,9 @@ const INFLUENCE_FROM = 40; // basePower darüber wirkt exponentiell
 const INFLUENCE_STEP = 15; // je so viele Punkte das Zehnfache
 const PRISON_REACH = 0.1; // Geld und Gefolge aus der Zelle
 const PRISON_OFFICE = 0.02; // ein Amt gilt hinter Gittern kaum
+
+/** Regierungs- oder Staatschefin eines ganzen Landes laut Berufsbezeichnung. */
+export const leadsNation = (p: Person): boolean => !!p.job && p.job.level >= 4 && NATION_TITLE.test(p.job.title);
 
 function bodyMight(w: World, p: Person): number {
   const a = age(w, p);
@@ -88,6 +92,7 @@ export function computeMight(w: World, p: Person): Might {
 
   push('body', 'Körper und Mut', bodyMight(w, p) * able);
   push('followers', 'Treue Gefolgschaft', followerMight(w, p) * reach * able);
+  push('followers', 'Anhänger im Volk', folkFollowers(w, p.id) * reach * able);
   const office = officeMight(w, p);
   push('office', office.label, office.value * (jailed ? PRISON_OFFICE : 1) * able * grown);
   if (p.money > HIRE_COST / 5) push('wealth', 'Vermögen (kaufbare Mittel)', (p.money / HIRE_COST) ** HIRE_DAMPING * reach * able * grown);

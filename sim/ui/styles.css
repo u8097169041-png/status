@@ -327,3 +327,10 @@ input.num.wide { width: 100%; text-align: left; }
 }
 /* Am Handy gehört der Platz beim Selbstspielen dem Verlauf; Zeit und Freigeben stehen im Spielfenster. */
 @media (max-width: 959px) { .is-playing .controls, .is-playing .play-banner { display: none; } }
+
+/* Volk */
+.folk-area { border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 12px; margin-bottom: 8px; }
+section[aria-label="Volk"] summary { min-height: 44px; align-content: center; cursor: pointer; }
+.folk-groups { list-style: none; padding: 0; display: grid; gap: 14px; }
+.folk-groups p { margin: 4px 0 0; font-size: 14px; }
+.folk-area input[type="range"] { width: 100%; min-height: 44px; }

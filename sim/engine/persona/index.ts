@@ -177,6 +177,7 @@ function draftFor(s: Scan, i: number, facts: Fact, attrs: Attrs, age: number, na
   else if (facts.klasse) evidence.push({ field: 'age', text: `„${facts.klasse}. Klasse“` });
   const working = ['employed', 'selfEmployed', 'ruler', 'criminal'].includes(occupation);
   draft.jobTitle = working ? ((ownsFirm ? (gender === 'female' ? 'Geschäftsführerin' : 'Geschäftsführer') : role?.title) ?? (P.title && /^(könig|königin)/i.test(P.title) ? P.title : null)) : null;
+  if (occupation === 'ruler' && /(herrsch\p{L}* (über )?(die )?(ganze[n]? )?(welt|erde|menschheit)|herrscher(in)? (über )?(die |der )?(ganzen? )?(welt|erde|menschheit)|beherrscht die (ganze )?(welt|erde))/iu.test(src)) draft.jobTitle = gender === 'female' ? 'Weltherrscherin' : 'Weltherrscher';
   draft.jobLevel = draft.jobTitle ? (ownsFirm ? 5 : (role?.level ?? null)) : null;
   if (facts.orientation) draft.orientation = facts.orientation;
   draft.evidence = evidence;

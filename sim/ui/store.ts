@@ -55,7 +55,7 @@ function readDraft(): CreateState {
 }
 
 let state: AppState = {
-  screen: 'home', world: null, rev: 0, tab: 'now', personId: null, eventId: null, sheet: null, playOpen: false, run: null, speed: 52 / 12, toast: null, undo: null, ai: null, saveError: null,
+  screen: 'home', world: null, rev: 0, tab: 'now', personId: null, eventId: null, sheet: null, playOpen: false, run: null, speed: 52, toast: null, undo: null, ai: null, saveError: null,
   worlds: null, create: readDraft(),
 };
 const subs = new Set<() => void>();

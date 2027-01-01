@@ -1,5 +1,6 @@
 /** Dauerhafte Speicherung im Browser (IndexedDB, Rückfall: Arbeitsspeicher). */
 import { WEEKS } from '../engine/core';
+import { FOLK_KEYS, POLICY_KEYS } from '../engine/folk/groups';
 import { computeMight, createGlobe } from '../engine/globe/index';
 import {
   NEEDS, POWER_SOURCE_KINDS, RELATION_KINDS, SKILLS, STATES, TRAITS, VALUES, type Gender, type World,
@@ -191,6 +192,14 @@ const globe = shape({
   crises: arr(shape({ key: string, label: string, severity: number, until: number, regionKeys: arr(string) }), 500),
   history: arr(shape({ week: number, population: number, tension: number, technology: number, warming: number }), 20_000),
 });
+const folk = shape({
+  areas: arr(shape({
+    key: string, name: string, regionKey: string, part: number, rulerId: nul(string), sinceWeek: number, conquered: bool, manual: bool, lastUnrest: number, freeUntil: number,
+    policy: numbers(POLICY_KEYS),
+    groups: arr(shape({ key: lit(...FOLK_KEYS), share: number, lean: number, support: number, fear: number, mood: number, anger: number }), 20),
+    history: arr(shape({ week: number, support: number, anger: number }), 20_000),
+  }), 2000),
+});
 const world = shape({
   version: lit(VERSION), id: string, name: string, description: string, createdAt: string, updatedAt: string, seed: number, rng: number, week: number, startYear: number, nextId: number,
   settings: shape({ chance: number, newcomers: bool, maxPeople: number }),
@@ -201,7 +210,7 @@ const world = shape({
     id: number, week: number, kind: string, title: string, text: string, who: arr(string), importance: number, valence: number,
     causeId: opt(number), why: opt(arr(shape({ label: string, weight: number }))),
   }), 200_000),
-  globe, controlledId: nul(string), scene: arr(shape({ id: number, week: number, kind: lit('say', 'act', 'info'), who: nul(string), to: arr(string), text: string, byUser: bool }), 2000),
+  globe, folk: opt(folk), controlledId: nul(string), scene: arr(shape({ id: number, week: number, kind: lit('say', 'act', 'info'), who: nul(string), to: arr(string), text: string, byUser: bool }), 2000),
   history: arr(shape({ week: number, avgMood: number, avgStress: number, avgMoney: number, alive: number, powerGini: number, conflict: number }), 20_000),
 });
 
@@ -266,6 +275,7 @@ function upgradeWorld(raw: unknown): World {
   const noMight = Object.values(w.people).filter((p) => !p.might);
   addNewFields(m);
   w.globe = Object.assign(createGlobe(w.startYear), w.globe);
+  if (w.folk && !Array.isArray(w.folk.areas)) delete w.folk; // wird beim nächsten Schritt neu aufgebaut
   if (w.controlledId && !Object.hasOwn(w.people, w.controlledId)) w.controlledId = null;
   for (const p of Object.values(w.people)) {
     p.traits = fill(p.traits, TRAITS, 50) as typeof p.traits;

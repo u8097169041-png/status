@@ -1,5 +1,6 @@
 /** Ablauf eines Simulationsschritts und öffentliche Schnittstelle der Engine. */
-import { ctxOf, living, WEEKS } from './core';
+import { ctxOf, hash, living, WEEKS } from './core';
+import { folkTick } from './folk/index';
 import { computeMight, globeTick } from './globe/index';
 import { lifeTick, macroTick } from './life/index';
 import { decideAndAct, mindTick } from './mind/index';
@@ -14,6 +15,7 @@ export function tick(w: World): void {
   const c = ctxOf(w);
   w.week++;
   globeTick(c); // Weltbevölkerung, Regionen, Krisen
+  folkTick(c); // Volksgruppen: Zustimmung, Angst, Proteste, Aufstände
   macroTick(c); // Konjunktur, Gesellschaft
   for (const p of living(w)) mindTick(c, p); // Bedürfnisse, Gefühle, Machtpsychologie, Ziele, Macht ableiten
   const order = living(w);
@@ -21,7 +23,7 @@ export function tick(w: World): void {
     const j = c.rng.int(0, i);
     [order[i], order[j]] = [order[j]!, order[i]!];
   }
-  for (const p of order) if (p.alive && p.id !== w.controlledId) decideAndAct(c, p); // eigenständige Entscheidungen
+  for (const p of order) if (p.alive && p.id !== w.controlledId && thinksNow(w, p)) decideAndAct(c, p); // eigenständige Entscheidungen
   socialTick(c); // Alltagskontakte, Beziehungsdynamik, Gerüchte, Gruppen
   for (const p of living(w)) lifeTick(c, p); // Schule, Arbeit, Geld, Gesundheit, Familie, Tod
   for (const p of living(w)) p.might = computeMight(w, p);
@@ -29,6 +31,15 @@ export function tick(w: World): void {
   if (w.week % 4 === 0) for (const p of living(w)) p.history.push(sample(p, w.week));
   if (w.week % 13 === 0) w.history.push(worldSample(w));
   if (w.events.length > MAX_EVENTS) prune(w);
+}
+/**
+ * Hauptfiguren entscheiden jede Woche, Nebenfiguren nur jede zweite (abwechselnd verteilt). Das spart viel Rechenzeit.
+ * Hauptfigur ist, wer aus deinem Text stammt, herrscht oder mit so jemandem zusammen ist.
+ */
+function thinksNow(w: World, p: Person): boolean {
+  if (p.origin === 'user' || p.occupation === 'ruler') return true;
+  if (p.partnerId && w.people[p.partnerId]?.origin === 'user') return true;
+  return (w.week + hash(p.id)) % 2 === 0;
 }
 export function run(w: World, weeks: number): void {
   for (let i = 0; i < weeks; i++) tick(w);

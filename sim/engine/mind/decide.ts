@@ -207,7 +207,16 @@ function targetsOf(c: Ctx, p: Person, v: View): Relation[] {
   return out;
 }
 
-const cdKey = (def: ActionDef, other: Person | null) => `mind.cd.${def.key}${other ? `.${other.id}` : ''}`;
+// Schlüssel einmal bauen und merken: Sonst setzt jede Bewertung jede Woche tausende Texte neu zusammen.
+const cdKeys = new WeakMap<ActionDef, Map<string, string>>();
+function cdKey(def: ActionDef, other: Person | null): string {
+  let byId = cdKeys.get(def);
+  if (!byId) cdKeys.set(def, (byId = new Map()));
+  const id = other?.id ?? '';
+  let key = byId.get(id);
+  if (key === undefined) byId.set(id, (key = `mind.cd.${def.key}${id ? `.${id}` : ''}`));
+  return key;
+}
 
 function options(c: Ctx, p: Person, v: View): Option[] {
   const targets = targetsOf(c, p, v);
