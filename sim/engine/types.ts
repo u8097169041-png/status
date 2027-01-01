@@ -223,6 +223,17 @@ export interface FolkArea {
 }
 export interface Folk { areas: FolkArea[] }
 
+// ---------- Länder ----------
+export interface Nation {
+  key: string; name: string; regionKey: string; part: number; // Anteil an der Region
+  gov: 'democracy' | 'autocracy' | 'monarchy'; bloc: 'west' | 'east' | 'free';
+  military: number; leader: string; rulerId: Id | null; // Herrschende aus der Simulation
+  approval: number; stability: number; economy: number; // je 0..100
+}
+export interface War { a: string; b: string; since: number; intensity: number; reason: string }
+export interface Arc { story: string; nation: string; other: string; ruler: Id | null; stage: number; next: number }
+export interface Politics { nations: Nation[]; relations: Record<string, number>; wars: War[]; arcs: Arc[] }
+
 // ---------- Selbst spielen ----------
 /** Zeile im Szenenverlauf. 'say' = gesprochen (kräftig), 'act' = Handlung/Reaktion (gedämpft), 'info' = Folge/Systemhinweis. */
 export interface SceneLine {
@@ -354,6 +365,8 @@ export interface World {
   globe: Globe;
   /** ganze Bevölkerung in Gruppen; fehlt in älteren Welten und wird dann ergänzt */
   folk?: Folk;
+  /** Länderpolitik; fehlt in älteren Welten und wird dann ergänzt */
+  politics?: Politics;
   /** vom Nutzer gesteuerte Person; sie entscheidet nicht selbst */
   controlledId: Id | null;
   scene: SceneLine[]; // höchstens 400

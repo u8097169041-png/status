@@ -7,3 +7,4 @@ export * from './persona/index';
 export * from './globe/index';
 export * from './play/index';
 export * from './folk/index';
+export * from './nations/index';

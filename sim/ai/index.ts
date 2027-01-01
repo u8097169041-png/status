@@ -11,3 +11,4 @@ export { aiPlay } from './play';
 export { chooseModel, type Route } from './route';
 /** aiNarrate: Zeitraum als Erzählung, nur aus simulierten Ereignissen. aiInterview: Gespräch mit einer Person. onText erhält stets den ganzen bisherigen Text. */
 export { aiInterview, aiNarrate } from './story';
+export { aiDirect } from './director';

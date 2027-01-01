@@ -59,3 +59,10 @@ Gruppen mit eigener Zustimmung, Angst, Stimmung und Wut. Herrschende legen Steue
 Propaganda fest; daraus folgen Proteste, Aufstände und Wahlen. Gerechnet wird alle vier Wochen.
 
 Nebenfiguren (nicht aus dem eigenen Text, weder herrschend noch deren Partner) entscheiden nur jede zweite Woche.
+
+## Länder und Weltgeschehen (`sim/engine/nations`)
+
+Rund 30 große Länder mit Regierung, Lager, Zustimmung, Stabilität und Wirtschaft. Alle vier Wochen: Diplomatie,
+Kriege, Wahlen, Umstürze und mehrstufige Geschichten. Eigener Zufallsstrom, damit sich die Personen dadurch nicht
+anders entscheiden. Die KI-Weltregie (`sim/ai/director.ts`) läuft nur auf Knopfdruck; ihre Antwort wird geprüft und
+begrenzt, bevor sie wirkt.

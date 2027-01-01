@@ -200,6 +200,12 @@ const folk = shape({
     history: arr(shape({ week: number, support: number, anger: number }), 20_000),
   }), 2000),
 });
+const politics = shape({
+  nations: arr(shape({ key: string, name: string, regionKey: string, part: number, gov: lit('democracy', 'autocracy', 'monarchy'), bloc: lit('west', 'east', 'free'), military: number, leader: string, rulerId: nul(string), approval: number, stability: number, economy: number }), 300),
+  relations: dict(number),
+  wars: arr(shape({ a: string, b: string, since: number, intensity: number, reason: string }), 300),
+  arcs: arr(shape({ story: string, nation: string, other: string, ruler: nul(string), stage: number, next: number }), 100),
+});
 const world = shape({
   version: lit(VERSION), id: string, name: string, description: string, createdAt: string, updatedAt: string, seed: number, rng: number, week: number, startYear: number, nextId: number,
   settings: shape({ chance: number, newcomers: bool, maxPeople: number }),
@@ -210,7 +216,7 @@ const world = shape({
     id: number, week: number, kind: string, title: string, text: string, who: arr(string), importance: number, valence: number,
     causeId: opt(number), why: opt(arr(shape({ label: string, weight: number }))),
   }), 200_000),
-  globe, folk: opt(folk), controlledId: nul(string), scene: arr(shape({ id: number, week: number, kind: lit('say', 'act', 'info'), who: nul(string), to: arr(string), text: string, byUser: bool }), 2000),
+  globe, folk: opt(folk), politics: opt(politics), controlledId: nul(string), scene: arr(shape({ id: number, week: number, kind: lit('say', 'act', 'info'), who: nul(string), to: arr(string), text: string, byUser: bool }), 2000),
   history: arr(shape({ week: number, avgMood: number, avgStress: number, avgMoney: number, alive: number, powerGini: number, conflict: number }), 20_000),
 });
 
@@ -275,6 +281,7 @@ function upgradeWorld(raw: unknown): World {
   const noMight = Object.values(w.people).filter((p) => !p.might);
   addNewFields(m);
   w.globe = Object.assign(createGlobe(w.startYear), w.globe);
+  if (w.politics && !Array.isArray(w.politics.nations)) delete w.politics;
   if (w.folk && !Array.isArray(w.folk.areas)) delete w.folk; // wird beim nächsten Schritt neu aufgebaut
   if (w.controlledId && !Object.hasOwn(w.people, w.controlledId)) w.controlledId = null;
   for (const p of Object.values(w.people)) {

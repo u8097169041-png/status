@@ -3,6 +3,7 @@ import type { Id } from '../../engine/types';
 import { GlobeView, MightScale } from '../../viz/index';
 import { setState, useWorld } from '../store';
 import { FolkView } from './FolkView';
+import { NationsView } from './NationsView';
 
 const select = (id: Id) => setState({ personId: id });
 
@@ -15,6 +16,7 @@ export function GlobeTab() {
   return (
     <>
       <div className="view-head"><h2>Welt</h2></div>
+      <NationsView />
       <FolkView />
       <GlobeView world={world} tick={rev} />
       <h3>Machtzahlen</h3>

@@ -334,3 +334,19 @@ section[aria-label="Volk"] summary { min-height: 44px; align-content: center; cu
 .folk-groups { list-style: none; padding: 0; display: grid; gap: 14px; }
 .folk-groups p { margin: 4px 0 0; font-size: 14px; }
 .folk-area input[type="range"] { width: 100%; min-height: 44px; }
+
+/* Länder */
+section[aria-label="Länder"] { display: grid; gap: 12px; min-width: 0; }
+.nat-map { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 3px; max-width: 720px; }
+.nat-tile { display: grid; place-content: center; justify-items: center; min-width: 0; aspect-ratio: 1 / 1.25; padding: 0; border: 2px solid transparent; border-radius: 6px; background: var(--soft); color: var(--ink); font-size: 11px; line-height: 1.2; }
+.nat-tile[aria-pressed="true"] { border-color: var(--ink); }
+.nat-low { background: color-mix(in srgb, #d6453d 42%, var(--bg)); }
+.nat-mid { background: color-mix(in srgb, #e0a92b 42%, var(--bg)); }
+.nat-high { background: color-mix(in srgb, #2e9e5b 42%, var(--bg)); }
+.nat-west { background: color-mix(in srgb, #2a78d6 40%, var(--bg)); }
+.nat-east { background: color-mix(in srgb, #eb6834 40%, var(--bg)); }
+.nat-legend { font-size: 13px; }
+.nat-card { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); }
+.nat-war { font-weight: 600; }
+.nat-note { white-space: pre-line; }
+.nat-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14px; }

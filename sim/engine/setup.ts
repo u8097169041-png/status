@@ -1,6 +1,7 @@
 /** Aus einem Entwurf eine lauffähige Welt machen. */
 import { clamp, ctxOf, hash, newId, WEEKS } from './core';
 import { initFolk } from './folk/index';
+import { initNations } from './nations/index';
 import { computeMight, createGlobe } from './globe/index';
 import { initLife } from './life/index';
 import { derivePower, initMind } from './mind/index';
@@ -93,5 +94,6 @@ export function createWorld(draft: WorldDraft, seed: number, settings: Partial<W
   for (const id of w.order) { initMind(c, w.people[id]!); w.people[id]!.history.push(sample(w.people[id]!, 0)); }
   w.history.push(worldSample(w));
   initFolk(c);
+  initNations(w);
   return w;
 }

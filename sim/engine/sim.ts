@@ -1,6 +1,7 @@
 /** Ablauf eines Simulationsschritts und öffentliche Schnittstelle der Engine. */
 import { ctxOf, hash, living, WEEKS } from './core';
 import { folkTick } from './folk/index';
+import { nationsTick } from './nations/index';
 import { computeMight, globeTick } from './globe/index';
 import { lifeTick, macroTick } from './life/index';
 import { decideAndAct, mindTick } from './mind/index';
@@ -16,6 +17,7 @@ export function tick(w: World): void {
   w.week++;
   globeTick(c); // Weltbevölkerung, Regionen, Krisen
   folkTick(c); // Volksgruppen: Zustimmung, Angst, Proteste, Aufstände
+  nationsTick(w); // Länder: Bündnisse, Kriege, Wahlen, Geschichten
   macroTick(c); // Konjunktur, Gesellschaft
   for (const p of living(w)) mindTick(c, p); // Bedürfnisse, Gefühle, Machtpsychologie, Ziele, Macht ableiten
   const order = living(w);
