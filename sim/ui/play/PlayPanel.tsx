@@ -9,6 +9,7 @@ import { dateLabel } from '../labels';
 import { pause } from '../runner';
 import { mutateWorld, useStore, useWorld } from '../store';
 import './play.css';
+import { useTypingFrame } from './useTypingFrame';
 
 type Mode = 'auto' | 'say' | 'do';
 const MODES: { value: Mode; label: string; hint: string }[] = [
@@ -52,6 +53,8 @@ export function PlayPanel({ personId, onClose }: { personId: Id; onClose: () => 
   const [waiting, setWaiting] = useState<number | null>(null);
   const abort = useRef<AbortController | null>(null);
   const log = useRef<HTMLDivElement>(null);
+  const [typing, setTyping] = useState(false);
+  const frame = useTypingFrame(typing);
 
   useEffect(() => {
     if (w.controlledId !== personId && w.people[personId]?.alive) mutateWorld((x) => takeControl(x, personId));
@@ -59,7 +62,7 @@ export function PlayPanel({ personId, onClose }: { personId: Id; onClose: () => 
   useEffect(() => () => abort.current?.abort(), []);
   const lines = w.scene.slice(-SHOWN).filter((l) => waiting === null || l.byUser || l.id < waiting);
   const last = lines.at(-1)?.id;
-  useEffect(() => { const el = log.current; if (el) el.scrollTop = el.scrollHeight; }, [last, waiting]);
+  useEffect(() => { const el = log.current; if (el) el.scrollTop = el.scrollHeight; }, [last, waiting, frame?.height]);
 
   if (!me) return null;
   const near = me.alive ? present(w, me) : [];
@@ -91,7 +94,7 @@ export function PlayPanel({ personId, onClose }: { personId: Id; onClose: () => 
   const release = () => { control(null); onClose(); };
 
   return (
-    <div className="pl">
+    <div className={`pl${frame ? ' pl-typing' : ''}`} style={frame}>
       <header className="pl-head">
         <Portrait world={w} person={me} size={40} tick={rev} />
         <div className="pl-title"><h2>Du bist {me.firstName}</h2><p>{dateLabel(w, w.week)}</p></div>
@@ -110,7 +113,7 @@ export function PlayPanel({ personId, onClose }: { personId: Id; onClose: () => 
       {!me.alive ? <p className="pl-empty">{me.firstName} lebt nicht mehr.</p> : (
         <footer className="pl-foot">
         <p className="pl-wait" role="status">{waiting !== null && <><span>Antwort kommt …</span> <button type="button" className="pl-link" onClick={() => abort.current?.abort()}>Nicht warten</button></>}</p>
-          <div className="pl-chips" role="group" aria-label="An wen?">
+          <div className="pl-chips" role="group" aria-label="An wen?" onMouseDown={(e) => e.preventDefault()}>
             <button type="button" className="pl-chip" aria-pressed={!target} onClick={() => setTo(null)}>Von selbst</button>
             {chips.map((p) => (
               <button type="button" className="pl-chip" key={p.id} aria-pressed={target === p.id} onClick={() => setTo(target === p.id ? null : p.id)}>
@@ -119,11 +122,11 @@ export function PlayPanel({ personId, onClose }: { personId: Id; onClose: () => 
             ))}
           </div>
           <form className="pl-form" onSubmit={send}>
-            <input type="text" value={text} maxLength={600} enterKeyHint="send" autoComplete="off" aria-label="Deine Eingabe" placeholder={MODES.find((m) => m.value === mode)!.hint} onChange={(e) => setText(e.target.value)} />
-            <button type="submit" className="pl-send" aria-label="Senden" aria-disabled={!text.trim() || waiting !== null}><SendHorizontal size={22} /></button>
+            <input type="text" value={text} maxLength={600} enterKeyHint="send" autoComplete="off" aria-label="Deine Eingabe" placeholder={MODES.find((m) => m.value === mode)!.hint} onChange={(e) => setText(e.target.value)} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} />
+            <button type="submit" className="pl-send" onPointerDown={(e) => e.preventDefault()} aria-label="Senden" aria-disabled={!text.trim() || waiting !== null}><SendHorizontal size={22} /></button>
           </form>
           <div className="pl-tools">
-            <div className="pl-seg" role="group" aria-label="Eingabe deuten als">
+            <div className="pl-seg" role="group" aria-label="Eingabe deuten als" onMouseDown={(e) => e.preventDefault()}>
               {MODES.map((m) => <button type="button" key={m.value} aria-pressed={mode === m.value} onClick={() => { setMode(m.value); write(MODE_KEY, m.value); }}>{m.label}</button>)}
             </div>
             <div className="pl-time" role="group" aria-label="Zeit vergehen lassen">

@@ -326,7 +326,7 @@ input.num.wide { width: 100%; text-align: left; }
   .play-area { position: static; width: 420px; flex: none; border-left: 1px solid var(--line); }
 }
 /* Am Handy gehört der Platz beim Selbstspielen dem Verlauf; Zeit und Freigeben stehen im Spielfenster. */
-@media (max-width: 959px) { .is-playing .controls, .is-playing .play-banner { display: none; } }
+@media (max-width: 959px) { .is-playing .controls, .is-playing .play-banner, .is-playing .tabs, .is-playing .world-head { display: none; } }
 
 /* Volk */
 .folk-area { border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 12px; margin-bottom: 8px; }

@@ -46,3 +46,10 @@
   .pl-seg button { min-width: 44px; padding: 4px 6px; font-size: 13px; }
   .pl-time .pl-btn { padding: 4px 7px; font-size: 13px; }
 }
+
+/* Am Handy: beim Tippen zählt nur Verlauf und Eingabe */
+.pl-form input { font-size: 16px; min-width: 0; flex: 1; }
+.pl-typing { box-shadow: 0 100vh 0 var(--field); }
+.pl-typing .pl-head { padding-top: 4px; padding-bottom: 4px; }
+.pl-typing .pl-head canvas, .pl-typing .pl-head svg:not(.lucide), .pl-typing .pl-head p, .pl-typing .pl-tools { display: none; }
+.pl-typing .pl-foot { gap: 6px; padding-top: 6px; padding-bottom: 6px; }
