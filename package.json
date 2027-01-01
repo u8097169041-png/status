@@ -2,7 +2,7 @@
   "name": "socialverse",
   "version": "0.1.0",
   "private": true,
-  "description": "SocialVerse \u2013 lokale Social-Media-Simulation mit KI-Charakteren und lebendigen Welten",
+  "description": "SocialVerse – lokale Social-Media-Simulation mit KI-Charakteren und lebendigen Welten",
   "type": "module",
   "engines": {
     "node": ">=22.13.0"
@@ -23,9 +23,15 @@
     "check": "npm run typecheck && npm run lint && npm run test && npm run build",
     "ai:check": "node scripts/ai-check.mjs",
     "image:check": "node scripts/image-check.mjs",
-    "build:mobile": "node scripts/build-mobile.mjs"
+    "build:mobile": "node scripts/build-mobile.mjs",
+    "sim": "vite --config sim/vite.config.ts",
+    "sim:build": "vite build --config sim/vite.config.ts",
+    "sim:start": "npm run sim:build && vite preview --config sim/vite.config.ts",
+    "sim:test": "vitest run --config sim/vite.config.ts",
+    "sim:types": "tsc -p sim/tsconfig.json"
   },
   "dependencies": {
+    "@fontsource-variable/figtree": "^6.0.1",
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/space-grotesk": "^5.3.0",
     "@tanstack/react-query": "^5.105.0",

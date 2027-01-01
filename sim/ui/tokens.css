@@ -1,0 +1,21 @@
+/* Gestaltung: Weiß und tiefes Petrol als Flächen, Pfirsich als ruhige Stütze, Zinnober als einziger Akzent. Keine Verläufe, keine Glasoptik. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0c1719);
+  --field: light-dark(#0f4650, #0a2a30); /* große Flächen: Kopf, Bühne des Netzes */
+  --on-field: light-dark(#f4fbfa, #e6f2f1);
+  --on-field-2: light-dark(#a9cdd0, #8fb4b8);
+  --soft: light-dark(#ffe9dd, #2b211d); /* Stütze: Hervorhebung, ausgewählte Zeile */
+  --panel: light-dark(#f5f3f1, #13211f);
+  --ink: light-dark(#14201f, #eaf1ef);
+  --ink-2: light-dark(#55625f, #a3b3b0);
+  --line: light-dark(#dcd9d5, #26383a);
+  --accent: light-dark(#c93a1e, #ff7a5c); /* Primäraktion, Auswahl */
+  --on-accent: light-dark(#ffffff, #1f0a05);
+  --good: light-dark(#1c7a4a, #4fc58a);
+  --bad: light-dark(#b3261e, #ff8a80);
+  --font: 'Figtree Variable', 'Figtree', system-ui, sans-serif;
+  --radius: 10px;
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
