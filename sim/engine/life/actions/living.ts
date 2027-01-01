@@ -1,6 +1,6 @@
 /** Geld, Gesundheit, Freizeit, Wohnen, Familie und Straftaten ohne Opferperson. */
 import type { ActionDef } from '../../actions';
-import { addEvent, clamp, dev, WEEKS } from '../../core';
+import { addEvent, clamp, dev, WEEKS, beyondLaw } from '../../core';
 import { addCondition } from '../health';
 import { cond, feel, flag, gainSkill, need, parentsOf, sev, until } from '../util';
 import { loseJob } from '../work';
@@ -249,7 +249,7 @@ function crime(c: Parameters<ActionDef['run']>[0], reasons: Parameters<ActionDef
   p.flags['life.record'] = 1;
   p.reputation = clamp(p.reputation - 14);
   feel(p, { stress: 18, mood: -14, selfEsteem: -7 });
-  if (yrs(c) >= 18 && c.rng.chance(clamp(k.prison * (repeat ? 2 : 0.6), 0, 0.85))) {
+  if (yrs(c) >= 18 && !beyondLaw(p) && c.rng.chance(clamp(k.prison * (repeat ? 2 : 0.6), 0, 0.85))) {
     p.prisonUntil = c.w.week + c.rng.int(26, 130);
     const ev = addEvent(c.w, { kind: 'crime', title: `${p.firstName} muss ins Gefängnis`, text: `${p.firstName} wird ${k.what} erwischt und zu einer Haftstrafe verurteilt.`, who: [p.id], importance: 82, valence: -85, why: reasons });
     if (p.job) loseJob(c, p, 'prison', ev.id, true);

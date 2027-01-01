@@ -1,6 +1,6 @@
 /** Folgen von Machtausübung und Gegenwehr: Verletzungen, Beschwerdefolgen, Sturz, Nachfolge, Haft. Alles mit Ursachenkette. */
 import type { ActionCtx } from '../actions';
-import { addEvent, bump, clamp, type Ctx, ensureRel, type EventInput, remember, shift } from '../core';
+import { addEvent, bump, clamp, type Ctx, ensureRel, type EventInput, remember, shift, beyondLaw } from '../core';
 import type { Id, Memory, Org, Person, Reason, Relation, RelationKind, SimEvent } from '../types';
 import { genitive } from './text';
 import { leads, officeOf, pressure, viewOf } from './view';
@@ -44,6 +44,7 @@ export function countAbuse(c: Ctx, me: Person, harm: number, victim?: Person): v
 
 /** Haft. Die Entlassung (prisonUntil erreicht) gehört zu life. */
 export function jail(c: Ctx, p: Person, weeks: number): void {
+  if (beyondLaw(p)) return;
   p.prisonUntil = Math.max(p.prisonUntil ?? 0, c.w.week + Math.round(weeks));
   p.occupation = 'prisoner';
   p.job = null;
@@ -171,10 +172,11 @@ export function topple(c: Ctx, leader: Person, by: Person | null, how: Fall, why
   return next;
 }
 /** Führt diese Person etwas, aus dem man sie entfernen kann? */
-export const toppleable = (c: Ctx, foe: Person, me: Person): boolean => foe.occupation === 'ruler' || !!officeOf(c.w, foe, me) || (viewOf(c.w, me).rels.some((r) => r.b === foe.id && (r.kind === 'ruler' || r.role === 'ruler')) && foe.power > 45);
+export const toppleable = (c: Ctx, foe: Person, me: Person): boolean => !beyondLaw(foe) && (foe.occupation === 'ruler' || !!officeOf(c.w, foe, me) || (viewOf(c.w, me).rels.some((r) => r.b === foe.id && (r.kind === 'ruler' || r.role === 'ruler')) && foe.power > 45));
 
 /** Der Mächtige wird in die Schranken gewiesen, behält aber seine Stellung. */
 export function rebuke(c: Ctx, foe: Person, me: Person, strength: number): void {
+  if (beyondLaw(foe)) strength *= 0.2; // Ermahnungen prallen an einer Streitmacht ab
   foe.flags['mind.watched'] = c.w.week;
   foe.basePower = clamp(foe.basePower - 4 - strength * 7, 5);
   foe.reputation = clamp(foe.reputation - 3 - strength * 10);

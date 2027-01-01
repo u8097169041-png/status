@@ -1,11 +1,12 @@
+/** Prüfwerkzeug: npx tsx sim/test/_audit.ts <Szenario 0-4 oder Text> <Jahre> – gibt Verlauf und Endstand aus. */
 import { SCENARIOS } from '../ui/scenarios';
-import { createWorld, parseWorldText, run, living, age, rel, formatMight } from '../engine/index';
+import { createWorld, parseWorldText, run, living, age, formatMight } from '../engine/index';
 const which = process.argv[2]!;
 const years = Number(process.argv[3] ?? 10);
-const sc = (SCENARIOS as any[])[Number(which)];
+const sc = SCENARIOS[Number(which)];
 const text = sc ? sc.text : which;
 const w = createWorld(parseWorldText(text, 7), 7);
-console.log('#', sc?.title ?? '', text);
+console.log('#', sc?.name ?? '', text);
 for (const p of living(w)) console.log(p.name, age(w, p).toFixed(0), p.occupation, p.job?.title ?? '', 'IQ', p.traits.intelligence | 0, 'ehrl', p.traits.honesty | 0, 'emp', p.traits.empathy | 0, 'Macht', p.power | 0, formatMight(p.might.total, w), 'Note', p.education.track ? p.education.grade.toFixed(1) : '-');
 const t = performance.now();
 run(w, years * 52);

@@ -163,6 +163,8 @@ export const WEAK_ACTIONS: ActionDef[] = [
     label: name('offen gegen {o} aufbegehren'), needs: { autonomy: 30, esteem: 18, meaning: 8 }, values: { freedom: 1, fairness: 0.7, safety: -0.8, tradition: -0.6 }, goals: { overthrow: 1, escape: 0.4, revenge: 0.7, freedom: 0.6 },
     available: (c) => {
       if (!oppressed(c) || !isFoe(c) || truce(c.w, c.me, c.other!)) return false;
+      // Gegen eine Übermacht allein anzutreten braucht einen schweren Grund
+      if (overwhelm(c) > 0.5 && c.rel!.grievance < 45 && view(c).support < 30) return false;
       // Gegen eine festsitzende Herrschaft erhebt sich kaum jemand ohne lange Vorbereitung
       return !entrenched(c.w, c.other!) || plotYears(c) >= 2 || (c.me.traits.impulsivity > 70 && c.me.traits.courage > 65);
     },
@@ -239,7 +241,7 @@ export const WEAK_ACTIONS: ActionDef[] = [
   {
     key: 'mind.sabotagePower', category: 'conflict', target: 'person', minAge: 14, cooldown: 20, effort: 0.7, risk: 0.75, harm: 0.15,
     label: name('{os} Machtquelle sabotieren'), needs: { autonomy: 24, security: 16, meaning: 10 }, values: { freedom: 0.8, fairness: 0.7, safety: -0.6 }, goals: { overthrow: 1, escape: 0.5, justice: 0.4, revenge: 0.6 },
-    available: (c) => !!weakSpot(c) && (oppressed(c) || isFoe(c) || c.rel!.grievance > 40),
+    available: (c) => !!weakSpot(c) && (oppressed(c) || isFoe(c) || c.rel!.grievance > 40) && (overwhelm(c) < 0.5 || c.rel!.grievance > 45 || view(c).support >= 30),
     reasons: (c) => rs(['Ohne dieses Machtmittel wäre {o} verwundbar'.replace('{o}', c.other!.firstName), overwhelm(c) * (4 + c.me.traits.intelligence * 0.2)], smart(c, 10), ['Traut sich das Wagnis zu', (c.me.traits.courage - 55) * 0.2], ['Fürchtet, erwischt zu werden', -dread(c) * 0.15]),
     odds: (c) => odds(sabotageX(c)),
     run: (c, why) => {

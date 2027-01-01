@@ -1,3 +1,24 @@
+# Parallelleben
+
+**Parallelleben** ist eine Lebenssimulation im Browser. Du beschreibst Menschen in freiem Text, zum Beispiel
+„Tim ist 15, Schüler, Intelligenz 50“. Daraus entstehen Personen mit Persönlichkeit, Fähigkeiten, Werten und
+Beziehungen, die Woche für Woche selbst entscheiden. Du kannst beliebig lange weitersimulieren, jederzeit
+eingreifen oder eine Person selbst spielen.
+
+- **Kosten:** keine. Ohne KI verbraucht die App nichts; eine KI ist nur für das freie Spielen optional.
+- **Start unter Windows:** `simulation-starten.bat` doppelklicken (Voraussetzung: Node.js LTS).
+- **Start sonst:** `npm install`, dann `npm run sim` (Entwicklung) oder `npm run sim:build && npm run sim:start`.
+- **Eine einzelne Datei:** `npm run sim:single` erzeugt `dist/sim-single/parallelleben.html`.
+- **Prüfen:** `npm run sim:types && npm run sim:test`.
+- **Speicherung:** Welten liegen nur im Browser. Werden die Browserdaten gelöscht, sind sie weg; im Menü der Welt
+  gibt es einen Export.
+
+Code: `sim/`. Modell und Grenzen: [docs/SIMULATION.md](docs/SIMULATION.md).
+
+Im selben Repository liegt weiterhin die frühere App SocialVerse, unverändert startbar:
+
+---
+
 # SocialVerse
 
 **SocialVerse** ist eine lokal laufende, interaktive KI-Weltsimulation im Stil eines sozialen Netzwerks.

@@ -133,3 +133,9 @@ export const ready = (w: World, p: Person, key: string, weeks: number) => p.flag
 export const pron = (p: Person) =>
   p.gender === 'female' ? { nom: 'sie', acc: 'sie', dat: 'ihr', pos: 'ihr' } : p.gender === 'male' ? { nom: 'er', acc: 'ihn', dat: 'ihm', pos: 'sein' } : { nom: p.firstName, acc: p.firstName, dat: p.firstName, pos: `${p.firstName}s` };
 export const euro = (v: number) => `${Math.round(v).toLocaleString('de-DE')} €`;
+
+/** Ab so viel eigener Kampfkraft (in Durchschnittsmenschen) kann kein Staat jemanden einfach festnehmen oder absetzen. */
+const BEYOND_LAW = 2000;
+const FORCE_KINDS = ['army', 'machines', 'supernatural', 'weapon'];
+/** Steht jemand durch gehorsame Streitkräfte oder Kräfte faktisch über dem Gesetz? Sinkt deren Zahl oder Gehorsam (Sabotage), endet das. */
+export const beyondLaw = (p: Person): boolean => p.powers.reduce((a, x) => a + (FORCE_KINDS.includes(x.kind) ? x.might * (x.reliability / 100) : 0), 0) >= BEYOND_LAW;

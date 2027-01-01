@@ -1,16 +1,21 @@
 /** Gründen, Politik, Nebenjob – Wege nach oben. */
 import type { ActionDef } from '../../actions';
 import { addEvent, clamp, dev, WEEKS } from '../../core';
+import type { Person } from '../../types';
 import { jobByKey, jobDef } from '../jobs';
 import { feel, flag, gainSkill, need, until } from '../util';
 import { giveJob, loseJob } from '../work';
 import { A, fail, grown, note, ok, why, working, yrs } from './helpers';
 
+/** Wer eine eigene Streitmacht befehligt, kandidiert nicht für den Stadtrat. */
+const COMMAND_MIGHT = 10_000;
+const commands = (p: Person) => p.powers.reduce((a, x) => a + x.might * (x.reliability / 100), 0) > COMMAND_MIGHT;
+
 export const CAREER_ACTIONS: ActionDef[] = [
   A({
     key: 'life.found', category: 'work', minAge: 20, effort: 0.8, risk: 0.85, cooldown: 5 * WEEKS,
     label: () => 'Sich selbstständig machen',
-    available: (c) => grown(c) && yrs(c) < 60 && c.me.money > 10000 && (c.me.skills.business > 40 || c.me.traits.ambition > 62) && !c.me.flags['life.held.founder'] && (c.me.occupation === 'employed' || c.me.occupation === 'unemployed') && !c.me.education.track,
+    available: (c) => grown(c) && c.w.week > 52 && (c.me.job?.level ?? 0) < 5 && c.w.week - (c.me.job?.sinceWeek ?? 0) > 104 && yrs(c) < 60 && c.me.money > 10000 && (c.me.skills.business > 40 || c.me.traits.ambition > 62) && !c.me.flags['life.held.founder'] && (c.me.occupation === 'employed' || c.me.occupation === 'unemployed') && !c.me.education.track,
     needs: { autonomy: 30, competence: 15, esteem: 12, security: -20 }, values: { freedom: 0.8, achievement: 0.6, safety: -0.9, power: 0.4 }, goals: { wealth: 0.8, career: 0.8, freedom: 0.7, gainPower: 0.4 },
     odds: (c) => clamp(0.35 + dev(c.me.skills.business) * 0.35 + dev(c.me.traits.conscientiousness) * 0.15, 0.1, 0.85),
     reasons: (c) => why([c.me.traits.ambition > 65, 'Will etwas Eigenes aufbauen', 14], [c.me.skills.business > 55, 'Traut sich das Geschäftliche zu', 10], [c.me.traits.neuroticism > 62, 'Die Unsicherheit schreckt ab', -14], [c.me.childIds.length > 0, 'Darf die Familie nicht gefährden', -8]),
@@ -31,7 +36,7 @@ export const CAREER_ACTIONS: ActionDef[] = [
   A({
     key: 'life.politics', category: 'power', minAge: 18, effort: 0.6, risk: 0.35, cooldown: 30,
     label: () => 'Sich politisch engagieren',
-    available: (c) => grown(c) && (c.me.values.power > 62 || c.me.values.fairness > 68 || c.me.traits.ambition > 68 || c.me.job?.field === 'politics'),
+    available: (c) => grown(c) && !commands(c.me) && (c.me.values.power > 62 || c.me.values.fairness > 68 || c.me.traits.ambition > 68 || c.me.job?.field === 'politics'),
     needs: { meaning: 18, esteem: 12, belonging: 10, autonomy: 5 }, values: { power: 0.7, fairness: 0.5, achievement: 0.3 }, goals: { gainPower: 1, justice: 0.7, recognition: 0.5, overthrow: 0.3 },
     reasons: (c) => why([c.me.values.power > 65, 'Will mitbestimmen, wo es langgeht', 12], [c.me.values.fairness > 65, 'Manches ist einfach ungerecht', 10], [c.me.traits.extraversion < 38, 'Reden vor Leuten liegt fern', -14], [c.me.traits.charisma > 65, 'Die Leute hören zu', 10]),
     run: (c, r) => {

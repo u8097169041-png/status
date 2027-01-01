@@ -245,6 +245,35 @@ export const POWER_ACTIONS: ActionDef[] = [
     },
   },
   {
+    key: 'mind.seize', category: 'power', target: 'none', minAge: 18, cooldown: 60, effort: 0.5, risk: 0.3, harm: 0.5,
+    label: () => 'nach mehr Macht greifen', needs: { esteem: 20, competence: 12, security: 8 }, values: { power: 1, fairness: -0.8, benevolence: -0.7 }, goals: { gainPower: 1, keepPower: 0.6 },
+    available: (c) => c.me.job?.title.startsWith('Machthaber') === true && c.me.prisonUntil === null,
+    reasons: (c) => rs(['Will, dass sich alle beugen', 8 + c.me.state.entitlement * 0.15]),
+    run: (c, why) => {
+      countAbuse(c, c.me, 1);
+      const steps = (c.me.flags['mind.seized'] = (c.me.flags['mind.seized'] ?? 0) + 1);
+      c.me.basePower = clamp(c.me.basePower + (100 - c.me.basePower) * 0.05, 0, 96);
+      c.w.globe.tension = clamp(c.w.globe.tension + 1.5);
+      const titles = [['erpresst die Stadt', 'Mit der eigenen Streitmacht im Rücken diktiert {n} den Behörden Bedingungen.'], ['unterwirft die Region', 'Wo {n} auftaucht, räumen Polizei und Verwaltung das Feld.'], ['fordert die Regierung heraus', '{n} stellt der Regierung ein Ultimatum.'], ['dehnt die Herrschaft aus', 'Ein weiterer Landstrich gehorcht jetzt {n}.']] as const;
+      const [head, body] = titles[Math.min(titles.length - 1, steps - 1)]!;
+      addEvent(c.w, { kind: 'power', title: `${c.me.firstName} ${head}`, text: say(c, { any: [body] }), who: [c.me.id], importance: steps <= 3 ? 70 : 24, valence: -55, why });
+      return done(c, say(c, ['Dehnt den eigenen Herrschaftsbereich aus', 'Zwingt andere unter den eigenen Willen', 'Lässt die eigene Streitmacht aufmarschieren']));
+    },
+  },
+  {
+    key: 'mind.aid', category: 'care', target: 'none', minAge: 18, cooldown: 12, effort: 0.4, harm: -0.6,
+    label: () => 'mit der eigenen Macht helfen', needs: { meaning: 22, belonging: 10 }, values: { benevolence: 1, fairness: 0.7 }, goals: { justice: 1 },
+    available: (c) => c.me.job?.title.startsWith('Wohltäter') === true && c.me.prisonUntil === null,
+    reasons: (c) => rs(['Kann helfen, wo sonst niemand hilft', 10 + (c.me.traits.empathy - 60) * 0.2]),
+    run: (c, why) => {
+      c.me.reputation = clamp(c.me.reputation + 2);
+      c.w.globe.tension = clamp(c.w.globe.tension - 1);
+      const deed = c.rng.pick([['rettet Menschen aus einer Katastrophe', 'Wo andere nur zusehen können, greift {n} ein.'], ['stoppt ein Blutvergießen', '{n} stellt sich zwischen die Fronten, und die Waffen schweigen.'], ['baut ein zerstörtes Dorf wieder auf', 'In wenigen Tagen haben die Menschen dank {n} wieder ein Dach über dem Kopf.']] as const);
+      addEvent(c.w, { kind: 'power', title: `${c.me.firstName} ${deed[0]}`, text: say(c, { any: [deed[1]] }), who: [c.me.id], importance: 55, valence: 70, why });
+      return done(c, say(c, ['Hilft Menschen in Not', 'Nutzt die eigene Macht, um andere zu schützen']));
+    },
+  },
+  {
     key: 'mind.comeback', category: 'power', target: 'none', minAge: 18, cooldown: 104, effort: 0.7, risk: 0.9,
     label: () => 'die Rückkehr an die Macht planen', needs: { esteem: 25, autonomy: 20, meaning: 12 }, values: { power: 1, safety: -0.5 }, goals: { gainPower: 1, revenge: 0.6 },
     available: (c) => c.w.week - (c.me.flags['mind.deposed'] ?? c.w.week) > 104 && c.me.prisonUntil === null,

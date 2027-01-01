@@ -152,6 +152,10 @@ export const JOBS: readonly JobDef[] = [
   J('king', 'König', '+', 'rule', 5, 'n', 40000, 88, 95, 0.4, 'l', 'monarch,kaiser,sultan,zar,zarin,pharao,emir,herrscher,thron,alleinherrscher', SP),
   J('dictator', 'Diktator', '+', 'rule', 5, 'n', 60000, 45, 98, 0.45, 'lw', 'tyrann,despot,machthaber,führer,autokrat', SP),
   J('noble', 'Fürst', '+', 'rule', 4, 'n', 15000, 72, 72, 0.35, 'l', 'herzog,graf,gräfin,baron,prinz,prinzessin,adliger,adlige,lord,lady,statthalter,häuptling', SP),
+  // Eigene Machtmittel: wer über Armeen, Maschinen oder Kräfte verfügt, sucht keine Anstellung
+  J('overlord', 'Machthaber', '+', 'independent', 3, 'n', 60000, 45, 90, 0.4, 'lw', 'warlord', SP),
+  J('benefactor', 'Wohltäter', '+', 'independent', 3, 'n', 20000, 85, 75, 0.4, 'sl', 'beschützer', SP),
+  J('recluse', 'Privatier', 'Privatière', 'independent', 3, 'n', 15000, 40, 50, 0.3, 'w', 'einsiedler', SP),
   // Kriminalität
   J('pettycriminal', 'Kleinkrimineller', 'Kleinkriminelle', 'crime', 0, 'n', 1200, 6, 8, 0.25, 'w', 'dieb,diebin,einbrecher,taschendieb,gangster,verbrecher,krimineller,kriminelle,betrüger,fälscher', SP),
   J('dealer', 'Drogendealer', '+', 'crime', 2, 'n', 3200, 7, 28, 0.3, 'wb', 'dealer,schmuggler,hehler,erpresser,zuhälter', SP),
@@ -169,7 +173,7 @@ const OLD_NAMES: Record<string, string> = {
   soldier: 'Soldat,Soldatin', officer: 'Hauptmann,Hauptfrau', general: 'Feldherr,Feldherrin', jailer: 'Kerkermeister,Kerkermeisterin', judge: 'Richter,Richterin', teacher: 'Lehrmeister,Lehrmeisterin',
   artist: 'Künstler,Künstlerin', musician: 'Spielmann,Spielfrau', writer: 'Chronist,Chronistin', actor: 'Gaukler,Gauklerin', scientist: 'Gelehrter,Gelehrte',
   pettycriminal: 'Dieb,Diebin', dealer: 'Schmuggler,Schmugglerin', gangmember: 'Bandit,Banditin', ganglieutenant: 'Rechte Hand des Räuberhauptmanns,Rechte Hand des Räuberhauptmanns', mafiaboss: 'Räuberhauptmann,Räuberhauptfrau',
-  king: 'König,Königin', noble: 'Fürst,Fürstin', councillor: 'Ratsherr,Ratsfrau', mayor: 'Schultheiß,Schultheißin', minister: 'Kanzler,Kanzlerin',
+  overlord: 'Machthaber,Machthaberin', benefactor: 'Wohltäter,Wohltäterin', recluse: 'Einsiedler,Einsiedlerin', king: 'König,Königin', noble: 'Fürst,Fürstin', councillor: 'Ratsherr,Ratsfrau', mayor: 'Schultheiß,Schultheißin', minister: 'Kanzler,Kanzlerin',
 };
 /** Gibt es den Beruf in dieser Epoche? */
 export const inEra = (w: World, d: JobDef) => !isOld(w) || d.key in OLD_NAMES;

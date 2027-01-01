@@ -28,9 +28,9 @@ const VARIETY_MEMORY = 8; // so viele letzte Entscheidungen zählen für die Abw
 const REPEAT_PENALTY = 4.5; // je Wiederholung derselben Handlung
 const REPEAT_STEEP = 1.5; // Dauerwiederholung wird rasch langweilig
 const CATEGORY_PENALTY = 1.8; // je Handlung derselben Art
-const ROMANCE_PULL = 0.9; // Anziehung zieht zu Liebesdingen
-/** Allerweltshandlungen werden etwas gebremst, damit sie den Alltag nicht beherrschen. */
-const EVERYDAY_BRAKE: Record<string, number> = { 'social.activity': 7 };
+const ROMANCE_PULL = 0.7; // Anziehung zieht zu Liebesdingen
+/** Bei Menschen ohne viel Macht wird die Allerweltsunternehmung etwas gebremst, damit sie den Alltag nicht beherrscht. */
+const ACTIVITY_BRAKE = 6;
 const CHILD_CATEGORIES = new Set(['care', 'bond', 'leisure', 'learn', 'coping', 'health', 'conflict']);
 const NOT_FOR_CHILDREN = new Set(['social.askAdvice', 'social.gift', 'social.lendMoney', 'social.mentor', 'social.defend', 'mind.reflect', 'life.healthy', 'life.volunteer', 'life.save', 'life.moveHouse']);
 const MODERN_ONLY = new Set(['life.vacation', 'life.invest', 'life.rehab', 'life.therapy', 'life.tutoring', 'life.continueEducation', 'life.secondChance', 'life.truant', 'life.study', 'life.retireEarly', 'life.politics', 'life.askRaise', 'life.apply', 'life.sideJob', 'life.volunteer', 'life.sport', 'social.askDate']);
@@ -143,7 +143,7 @@ function weigh(def: ActionDef, c: ActionCtx, v: View, add: Add | null): number {
     if (add) { const k = sum ? total / sum : 1; for (const r of list) add(r.label, clamp(r.weight, -30, 30) * k); }
   }
   const part = (label: string, x: number) => { score += x; if (add) add(label, x); };
-  score -= EVERYDAY_BRAKE[def.key] ?? 0;
+  if (def.key === 'social.activity' && p.power < 45) score -= ACTIVITY_BRAKE;
   const habit = p.habits[def.key] ?? 0;
   if (habit > 5) part('Ist zur Gewohnheit geworden', habit * 0.1);
   if (def.category === 'romance' && c.rel && c.rel.attraction > 25) part('Das Herz klopft', (c.rel.attraction - 20) * ROMANCE_PULL);
@@ -160,7 +160,7 @@ function weigh(def: ActionDef, c: ActionCtx, v: View, add: Add | null): number {
   if (harm > 0) {
     const grudge = c.rel ? c.rel.grievance / 320 + Math.max(0, -c.rel.affection) / 500 : 0;
     const loose = p.state.entitlement / 210 + Math.max(0, p.power - 55) / 250 + grudge + Math.max(0, p.state.stress - 60) / 300 + p.state.addiction / 400;
-    const inhibition = clamp(v.conscience * 2.1 - 0.35 - loose + (v.oversight - 55) / 160 + (c.rel ? Math.max(0, c.rel.affection) / 250 : 0), 0.04, 1.6);
+    const inhibition = clamp(v.conscience * 2.1 - 0.35 - loose + (v.oversight - 55) / 100 + (c.rel ? Math.max(0, c.rel.affection) / 250 : 0), 0.04, 1.6);
     part(v.conscience > 0.45 ? 'Hat dabei Skrupel' : 'Ein leiser Rest von Skrupel', -harm * MORAL_WEIGHT * inhibition);
     if (inhibition < 0.3) part('Kennt kaum Skrupel', harm * 5);
     if (harm >= 0.4) {
@@ -217,6 +217,7 @@ function options(c: Ctx, p: Person, v: View): Option[] {
     if (v.age < 12 && (!CHILD_CATEGORIES.has(def.category) || NOT_FOR_CHILDREN.has(def.key))) continue;
     if (c.w.era === 'premodern' && MODERN_ONLY.has(def.key)) continue;
     if (p.flags['mind.deposed'] !== undefined && def.category === 'work') continue;
+    if (p.flags['mind.might'] !== undefined && (def.category === 'work' || def.category === 'learn')) continue;
     const n = def.target === 'person' ? targets.length : 1;
     const start = out.length;
     for (let i = 0; i < n; i++) {

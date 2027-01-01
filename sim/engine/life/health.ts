@@ -1,6 +1,6 @@
 /** Gesundheit: Krankheiten, seelische Erkrankungen, Unfälle, Altern und Tod (mit Trauer, Nachfolge, Erbe). */
 import { addEvent, age, clamp, cooldown, dev, isOld, rel, relsOf, remember, WEEKS, type Ctx } from '../core';
-import type { Person } from '../types';
+import { UNLIMITED_MIGHT, type Person } from '../types';
 import { succeed } from './macro';
 import { inherit } from './money';
 import { burden, childrenOf, cond, dropCond, feel, flag, need, parentsOf, pull, siblingsOf, steered, until } from './util';
@@ -127,7 +127,9 @@ export function healthTick(c: Ctx, p: Person, a: number): void {
       if (rate > 0 && rng.chance(Math.min(0.5, rate / 13))) addCondition(c, p, key);
     }
     if (a >= 16 && !cond(p, 'burnout') && flag(p, 'life.stressW') > BURNOUT_WEEKS && p.occupation !== 'retired' && rng.chance(0.06 + Math.max(0, dev(p.traits.neuroticism)) * 0.1 + Math.max(0, -dev(p.traits.resilience)) * 0.1)) { addCondition(c, p, 'burnout'); p.flags['life.stressW'] = 0; }
-    if (a >= 14 && !cond(p, 'depression') && rng.chance((flag(p, 'life.lowW') > LOW_WEEKS ? 0.06 : 0.0016) * Math.exp(dev(p.traits.neuroticism) * 1.1 - dev(p.traits.resilience) * 0.8))) { addCondition(c, p, 'depression'); p.flags['life.lowW'] = 0; }
+    // Wer gerade erst dazugekommen ist, bringt keine sofortige Krise mit
+    const settled = p.origin === 'user' || w.week - (p.history[0]?.week ?? 0) > 104;
+    if (a >= 14 && settled && !cond(p, 'depression') && rng.chance((flag(p, 'life.lowW') > LOW_WEEKS ? 0.06 : 0.0016) * Math.exp(dev(p.traits.neuroticism) * 1.1 - dev(p.traits.resilience) * 0.8))) { addCondition(c, p, 'depression'); p.flags['life.lowW'] = 0; }
   }
   const treated = until(w, p, 'life.treated') || until(w, p, 'life.therapy');
   if (p.conditions.length) {
@@ -157,6 +159,8 @@ export function healthTick(c: Ctx, p: Person, a: number): void {
     }
   }
   const { risk, cause } = mortality(p, a);
-  if (rng.yearly(risk)) die(c, p, cause ?? undefined);
+  // Wer unbegrenzte übernatürliche Macht hat, stirbt nicht an Alltäglichem
+  const safe = p.powers.some((s) => s.kind === 'supernatural' && s.might >= UNLIMITED_MIGHT) ? 0.03 : 1;
+  if (rng.yearly(risk * safe)) die(c, p, cause ?? undefined);
   else if (a > 110) die(c, p, 'an Altersschwäche');
 }

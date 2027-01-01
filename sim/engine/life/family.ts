@@ -51,7 +51,7 @@ export function birth(c: Ctx, mother: Person): Person | null {
   const name = surnameFrom.length > 1 ? `${first} ${surnameFrom[surnameFrom.length - 1]}` : first;
   const parents = second ? [mother, second] : [mother];
   const draft: PersonDraft = {
-    key: 'baby', name, gender, age: 0, bio: `Kind von ${parents.map((p) => p.firstName).join(' und ')}`, traits, values, skills,
+    key: `baby${c.w.nextId}`, name, gender, age: 0, bio: `Kind von ${parents.map((p) => p.firstName).join(' und ')}`, traits, values, skills,
     state: { health: clamp(90 + rng.normal(0, 5)), stress: 20, mood: 65, addiction: 0, entitlement: 10, resentment: 0, loneliness: 15, fitness: 60 },
     basePower: 3, reputation: 50, money: 0, occupation: 'infant', jobTitle: null, jobLevel: null, educationLevel: 'none',
     orientation: rng.chance(0.03) ? 'homo' : rng.chance(0.04) ? 'bi' : rng.chance(0.01) ? 'ace' : 'hetero',

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { branch, goHome, removeWorld, rename } from '../actions';
 import { ConfirmButton, Sheet } from '../bits';
 import { exportWorld, isPersistent } from '../storage';
+import { saveFile } from '../saveFile';
 import { toast, useStore, useWorld } from '../store';
 
 export function MenuSheet({ onClose }: { onClose: () => void }) {
@@ -11,14 +12,10 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
   const ai = useStore((s) => s.ai);
   const [name, setName] = useState(w.name);
   const [json, setJson] = useState<string | null>(null);
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([exportWorld(w)], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${w.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'welt'}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setJson(exportWorld(w));
+  const download = async () => {
+    const text = exportWorld(w);
+    setJson(text);
+    if (!(await saveFile(`${w.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'welt'}.json`, text))) toast('Keine Datei gespeichert. Der Text steht unten zum Kopieren.');
   };
   const copy = async () => {
     const t = json ?? exportWorld(w);
@@ -36,7 +33,7 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
       <button type="button" className="btn" onClick={() => void branch()}><GitBranch size={18} /> Welt verzweigen</button>
       <h3>Sichern</h3>
       <div className="row wrap">
-        <button type="button" className="btn" onClick={download}><Download size={18} /> Exportieren</button>
+        <button type="button" className="btn" onClick={() => void download()}><Download size={18} /> Exportieren</button>
         <button type="button" className="btn" onClick={() => void copy()}><Copy size={18} /> Inhalt kopieren</button>
       </div>
       {json && <label className="field"><span>Falls keine Datei erscheint: diesen Text kopieren und aufbewahren.</span><textarea rows={4} readOnly value={json} onFocus={(e) => e.target.select()} spellCheck={false} /></label>}

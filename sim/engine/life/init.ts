@@ -1,5 +1,5 @@
 /** Startlage für jedes Alter: Schule, Ausbildung, Beruf, Gehalt, Ersparnisse, Wohnen. Vorgaben des Nutzers bleiben. */
-import { age, clamp, dev, isOld, type Ctx } from '../core';
+import { age, clamp, dev, isOld, newId, type Ctx } from '../core';
 import type { EducationLevel, Person } from '../types';
 import { jobByKey, JOBS, matchJob, studyOf, titleOf, type JobDef } from './jobs';
 import { expensesOf, incomeOf } from './money';
@@ -60,6 +60,21 @@ function adultJob(c: Ctx, p: Person, a: number, h: InitHints) {
   if (def.field === 'rule') p.occupation = 'ruler';
 }
 
+/** Ab dieser eigenen Machtzahl lebt niemand als Angestellter. */
+const OWN_ROLE_MIGHT = 1e4;
+function mightRole(c: Ctx, p: Person): void {
+  const t = p.traits;
+  const good = (t.honesty + t.empathy + p.values.benevolence + p.values.fairness) / 4 > 64;
+  const greedy = !good && (p.values.power >= 65 || p.state.entitlement >= 45 || t.honesty < 40);
+  const key = good ? 'benefactor' : greedy ? 'overlord' : 'recluse';
+  giveJob(c, p, jobByKey(key), { orgId: null });
+  p.occupation = 'ruler';
+  p.flags['mind.might'] = 1;
+  p.money = Math.max(p.money, jobByKey(key).net * 12);
+  const [kind, label] = good ? ['justice', 'Mit der eigenen Macht Menschen schützen'] as const : greedy ? ['gainPower', 'Nach noch mehr Macht greifen'] as const : ['freedom', 'In Ruhe gelassen werden'] as const;
+  p.goals.push({ id: newId(c.w, 'g'), kind, label, targetId: null, priority: 80, progress: 0, sinceWeek: c.w.week, status: 'active', fixed: true });
+}
+
 export function initLife(c: Ctx, p: Person, h: InitHints): void {
   const a = age(c.w, p);
   const pinned = h.pinned;
@@ -107,6 +122,7 @@ export function initLife(c: Ctx, p: Person, h: InitHints): void {
       p.flags['life.record'] = 1;
     }
   }
+  if (a >= 18 && !h.jobTitle && !pinned.includes('occupation') && p.occupation !== 'prisoner' && p.occupation !== 'criminal' && p.occupation !== 'ruler' && p.powers.reduce((s, x) => s + x.might, 0) >= OWN_ROLE_MIGHT) mightRole(c, p);
   if (a >= 18) {
     if (a >= 24 || p.parentIds.length === 0 && a >= 20 || p.occupation === 'ruler') p.flags['life.ownHome'] = 1;
     else if (c.rng.chance((a - 18) * 0.12)) p.flags['life.ownHome'] = 1;

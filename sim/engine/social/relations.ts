@@ -36,6 +36,8 @@ export function becomeCouple(w: World, a: Person, b: Person, kind: 'partner' | '
     r.role = structuralOf(r);
     if (!isCouple(r)) r.sinceWeek = w.week;
     r.kind = k;
+    // Neues Paar (auch nach Verwitwung) zählt ab jetzt, nicht ab der früheren Beziehung
+    if (p.partnerId !== q.id) p.flags['social.pairWeek'] = w.week;
     p.partnerId = q.id;
     p.flags['social.pairWeek'] ??= w.week;
     if (k === 'spouse') p.flags['social.marriedWeek'] = w.week;

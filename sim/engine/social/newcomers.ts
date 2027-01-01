@@ -1,5 +1,5 @@
 /** Neue Menschen von außen: selten, passend zum Leben der Person, mit Herkunft. */
-import { addEvent, age, clamp, dev, living, remember, type Ctx } from '../core';
+import { addEvent, age, clamp, dev, isOld, living, remember, type Ctx } from '../core';
 import { derivePower, initMind } from '../mind/index';
 import { randomDraft } from '../persona/index';
 import { addPersonFromDraft } from '../setup';
@@ -12,6 +12,8 @@ const RATE_PER_YEAR = 0.45; // neue Bekanntschaften je Welt und Jahr (bei durchs
 const MONTHS = 13; // Prüfungen pro Jahr (alle 4 Wochen)
 const MIN_HOST_AGE = 14;
 const JOB_FORMS: [string, string][] = [['Verkäuferin', 'Verkäufer'], ['Krankenpflegerin', 'Krankenpfleger'], ['Informatikerin', 'Informatiker'], ['Elektrikerin', 'Elektriker'], ['Bürokauffrau', 'Bürokaufmann'], ['Erzieherin', 'Erzieher'], ['Köchin', 'Koch'], ['Ingenieurin', 'Ingenieur'], ['Fahrerin', 'Fahrer'], ['Grafikerin', 'Grafiker']];
+
+const OLD_FORMS: [string, string][] = [['Magd', 'Knecht'], ['Weberin', 'Weber'], ['Bäuerin', 'Bauer'], ['Krämerin', 'Krämer'], ['Bäckerin', 'Bäcker'], ['Wirtin', 'Wirt'], ['Botin', 'Bote'], ['Köchin', 'Koch']];
 
 interface Link { kind: RelationKind; origin: string; orgId: string | null }
 function linkFor(c: Ctx, host: Person): Link {
@@ -49,7 +51,10 @@ export function addNewcomer(c: Ctx, host: Person): Person | null {
   const seed = c.rng.int(1, 2 ** 30);
   const job = c.rng.int(0, JOB_FORMS.length - 1);
   const occupation: Occupation = years < 18 ? 'pupil' : years >= 67 ? 'retired' : link.kind === 'classmate' ? 'student' : 'employed';
-  const jobTitle = occupation === 'employed' ? (link.kind === 'colleague' && host.job ? host.job.title : JOB_FORMS[job]![gender === 'female' ? 0 : 1]) : null;
+  // Wer neu dazukommt, ist nie selbst König oder Machthaber
+  const forms = isOld(w) ? OLD_FORMS : JOB_FORMS;
+  const peer = link.kind === 'colleague' && host.job && host.occupation === 'employed' && host.job.level < 4;
+  const jobTitle = occupation === 'employed' ? (peer ? host.job!.title : forms[job % forms.length]![gender === 'female' ? 0 : 1]) : null;
   const hints: Partial<PersonDraft> = { gender, age: years, occupation, jobTitle, jobLevel: occupation === 'employed' ? c.rng.int(1, 3) : null, basePower: Math.round(clamp(c.rng.normal(22, 10))) };
   const draft: PersonDraft = { ...randomDraft(seed, hints), ...hints } as PersonDraft;
   // Namensgleichheit mit Lebenden vermeiden
@@ -60,6 +65,7 @@ export function addNewcomer(c: Ctx, host: Person): Person | null {
   }
   const label = occupation === 'pupil' ? byGender({ gender } as Person, 'Schülerin', 'Schüler') : occupation === 'student' ? 'studiert' : occupation === 'retired' ? 'im Ruhestand' : jobTitle!;
   draft.bio = `${cap(label)}, ${years} Jahre, ${link.origin}.`;
+  draft.key = `new${w.nextId}`; // eindeutig, damit niemand dasselbe Gesicht bekommt
   const p = addPersonFromDraft(w, draft, 'generated');
   if (link.orgId && w.orgs[link.orgId]) {
     if (!p.orgIds.includes(link.orgId)) p.orgIds.push(link.orgId);

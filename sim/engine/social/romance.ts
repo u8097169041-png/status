@@ -11,10 +11,10 @@ const CRUSH_AT = 60; // Anziehung, ab der eine Schwärmerei entsteht
 const CRUSH_END = 40;
 const PAIR_ATTRACT = 45;
 const PAIR_AFFECTION = 18;
-const PAIR_RATE = 0.7; // aus beidseitigem Interesse wird ein Paar
+const PAIR_RATE = 0.9; // aus beidseitigem Interesse wird ein Paar
 const MOVE_IN_RATE = 0.8; // nach einem halben Jahr
-const MARRY_RATE = 0.2; // nach anderthalb Jahren, bei guter Beziehung
-const SPLIT_MARRIED = 0.012; // Grundrisiko Trennung Verheirateter
+const MARRY_RATE = 0.32; // nach anderthalb Jahren, bei guter Beziehung
+const SPLIT_MARRIED = 0.016; // Grundrisiko Trennung Verheirateter
 const SPLIT_UNMARRIED = 0.05;
 const SPLIT_TEEN = 0.5;
 const SPLIT_STRAIN = 0.3; // zusätzlich bei maximaler Unzufriedenheit
@@ -24,6 +24,7 @@ const STRAIN_ACT = 52; // … bevor jemand selbst die Scheidung einreicht
 const DISCOVERY_RATE = 0.6;
 const RECONCILE_RATE = 0.08;
 
+const ENGAGE_MIN = 20; // Wochen als Paar vor einer Heirat
 /** Heiratsbereitschaft nach Alter des jüngeren Teils; in modernen Welten heiratet man im Mittel mit Anfang 30. */
 export function marryReady(w: World, a: Person, b: Person): number {
   const y = Math.min(age(w, a), age(w, b));
@@ -92,6 +93,8 @@ export function moveIn(c: Ctx, a: Person, b: Person) {
 }
 export function marry(c: Ctx, a: Person, b: Person, why?: Reason[]): boolean {
   const { w } = c;
+  // Nicht am Tag des Kennenlernens und nicht in der Trauerzeit
+  if (rel(w, a.id, b.id)?.kind === 'partner' && w.week - (a.flags['social.pairWeek'] ?? w.week) < ENGAGE_MIN) return false;
   if (!bothAdult(w, a, b) || !becomeCouple(w, a, b, 'spouse')) return false;
   a.flags['social.cohabit'] ??= w.week;
   b.flags['social.cohabit'] ??= w.week;
@@ -260,7 +263,7 @@ function couple(c: Ctx, p: Person, q: Person, rels: Relation[]) {
   const base = !adult ? SPLIT_TEEN : married ? SPLIT_MARRIED : SPLIT_UNMARRIED;
   const hold = 1 + dev(p.values.tradition) * 0.4 + (sharedKids(w, p, q).length ? 0.35 : 0);
   let risk = base + strain * strain * SPLIT_STRAIN;
-  if (married) risk = isOld(w) ? 0 : strained >= STRAIN_SPLIT ? risk : since > 150 && sat < 58 ? SPLIT_MARRIED * 0.5 : 0;
+  if (married) risk = isOld(w) ? 0 : strained >= STRAIN_SPLIT ? risk : since > 104 ? SPLIT_MARRIED : 0;
   if (!r.locked && risk > 0 && c.rng.yearly(risk / Math.max(0.5, hold))) {
     let leaver = satisfaction(w, p, q) <= satisfaction(w, q, p) ? p : q;
     if (leaver.id === w.controlledId) leaver = leaver === p ? q : p;
@@ -270,7 +273,7 @@ function couple(c: Ctx, p: Person, q: Person, rels: Relation[]) {
   }
   if (!adult || married || p.id === w.controlledId || q.id === w.controlledId) return;
   if (!cohabits(w, p) && since > 26 && sat > 50 && !isOld(w) && c.rng.yearly(MOVE_IN_RATE)) moveIn(c, p, q);
-  else if (since > (isOld(w) ? 26 : 104) && sat > 55 && c.rng.yearly((isOld(w) ? 0.8 : MARRY_RATE) * marryReady(w, p, q) * clamp(1 + dev(p.values.tradition) * 0.8 + dev(q.values.tradition) * 0.8, 0.15, 2.5))) marry(c, p, q);
+  else if (since > (isOld(w) ? 26 : 78) && sat > 52 && c.rng.yearly((isOld(w) ? 0.8 : MARRY_RATE) * marryReady(w, p, q) * clamp(1 + dev(p.values.tradition) * 0.8 + dev(q.values.tradition) * 0.8, 0.15, 2.5))) marry(c, p, q);
 }
 
 /** Wöchentlicher Liebes-Schritt. */
