@@ -1,5 +1,6 @@
 /** Ablauf eines Simulationsschritts und öffentliche Schnittstelle der Engine. */
 import { ctxOf, hash, living, WEEKS } from './core';
+import { godlike, godTick } from './god/index';
 import { folkTick } from './folk/index';
 import { nationsTick } from './nations/index';
 import { computeMight, globeTick } from './globe/index';
@@ -25,9 +26,10 @@ export function tick(w: World): void {
     const j = c.rng.int(0, i);
     [order[i], order[j]] = [order[j]!, order[i]!];
   }
-  for (const p of order) if (p.alive && p.id !== w.controlledId && thinksNow(w, p)) decideAndAct(c, p); // eigenständige Entscheidungen
+  for (const p of order) if (p.alive && p.id !== w.controlledId && !godlike(p) && thinksNow(w, p)) decideAndAct(c, p); // eigenständige Entscheidungen
   socialTick(c); // Alltagskontakte, Beziehungsdynamik, Gerüchte, Gruppen
   for (const p of living(w)) lifeTick(c, p); // Schule, Arbeit, Geld, Gesundheit, Familie, Tod
+  for (const p of living(w)) godTick(c, p); // Übermächtige: eigene Taten statt Alltag
   for (const p of living(w)) p.might = computeMight(w, p);
   if (w.controlledId) playTick(c);
   if (w.week % 4 === 0) for (const p of living(w)) p.history.push(sample(p, w.week));

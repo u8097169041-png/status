@@ -1,4 +1,5 @@
 /** Gesundheit: Krankheiten, seelische Erkrankungen, Unfälle, Altern und Tod (mit Trauer, Nachfolge, Erbe). */
+import { godlike } from '../god/index';
 import { addEvent, age, clamp, cooldown, dev, isOld, rel, relsOf, remember, WEEKS, type Ctx } from '../core';
 import { UNLIMITED_MIGHT, type Person } from '../types';
 import { succeed } from './macro';
@@ -79,7 +80,7 @@ export function mortality(p: Person, a: number): { risk: number; cause: string |
 const oldAge = ['an Altersschwäche', 'friedlich im Schlaf', 'an Herzversagen', 'nach kurzer, schwerer Krankheit'];
 export function die(c: Ctx, p: Person, cause?: string): void {
   const { w, rng } = c;
-  if (!p.alive) return;
+  if (!p.alive || godlike(p)) return;
   const a = age(w, p);
   const why = cause ?? (a > 78 ? rng.pick(oldAge) : a > 50 ? rng.pick(['an einem Herzinfarkt', 'an einem Schlaganfall', 'nach kurzer, schwerer Krankheit']) : rng.pick(['bei einem Verkehrsunfall', 'an einer plötzlichen Erkrankung', 'bei einem Unfall']));
   const close = relsOf(w, p.id).map((x) => w.people[x.b]!);

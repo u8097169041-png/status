@@ -8,6 +8,7 @@ import { scan, type Found, type Scan } from './detect';
 import { extractFacts, type Fact } from './facts';
 import { baseDraft, fillSkills, fillTraits, fillValues, guessEducation, guessMoney, occupationFor } from './fill';
 import { extractPowers, type PowerHit } from './powers';
+import { ABILITIES, GODLIKE_TEXT, MAFIA_TEXT, REALITY } from './godlike';
 import { makeFirstName, makeSurname, nameGender } from './names';
 import { Graph, ties } from './ties';
 
@@ -250,7 +251,7 @@ function addPowers(people: PersonDraft[], hits: PowerHit[]) {
 }
 
 function build(text: string, seed: number, existing: { key: string; name: string }[] = []) {
-  const src = typeof text === 'string' ? text : '';
+  const src = (typeof text === 'string' ? text : '').replace(/mafia[- ]boss/gi, 'Mafiaboss');
   const s = scan(src, existing);
   const cls = clauses(s);
   const attrs = extractAttrs(s, cls, src);
@@ -278,11 +279,17 @@ function build(text: string, seed: number, existing: { key: string; name: string
   });
   const orgs = buildOrgs(s, people, g, src);
   addPowers(people, extractPowers(s, cls, src));
+  // Wer sich selbst als übermenschlich beschreibt: Die Kräfte gehören zur Ich-Person
+  if (people[0] && /(^|\s)ich\s/i.test(src) && GODLIKE_TEXT.test(src)) {
+    const list = [REALITY, ...ABILITIES.filter(([re]) => re.test(src)).map(([, label, might]) => ({ kind: 'supernatural' as const, label, might, reliability: 95 }))];
+    addPowers(people, list.map((power) => ({ who: [0], power: { ...power }, text: power.label })));
+    if (MAFIA_TEXT.test(src) || /mafiaboss/i.test(src)) Object.assign(people[0], { occupation: 'criminal', jobTitle: 'Mafiaboss', money: Math.max(people[0].money, 2e12) });
+  }
 
   // Biografie und Ziele
   s.people.forEach((p, i) => {
     const own = s.people.length === 1 ? src : [...p.sents].sort((a, b) => a - b).map((k) => { const t = s.sents[k].toks; return t.length ? src.slice(t[0].s, t[t.length - 1].e) : ''; }).filter(Boolean).join('. ');
-    people[i].bio = own.replace(/[ \t]+/g, ' ').trim().slice(0, 1200);
+    people[i].bio = own.replace(/[ \t]+/g, ' ').trim().slice(0, 6000);
     people[i].goals = facts[i].goals.slice(0, 3).map((x) => ({ kind: x.kind, label: x.label, ...(x.target !== null && x.target !== i ? { targetKey: people[x.target].key } : {}) }));
   });
 
@@ -326,7 +333,7 @@ export function parsePersonText(text: string, seed: number, existing: { key: str
     const fresh = people.map((p, i) => ({ p, i })).filter(({ i }) => !s.people[i].external).sort((a, b) => b.p.evidence.length - a.p.evidence.length || a.i - b.i);
     if (!fresh.length) return { person: randomDraft(seed, { bio: text.trim() }), relations: [] };
     const main = fresh[0].p;
-    main.bio = text.trim().slice(0, 1200);
+    main.bio = text.trim().slice(0, 6000);
     const keyOf = (k: string) => (k === main.key ? 'new' : s.people[people.findIndex((p) => p.key === k)]?.external);
     const out: RelationDraft[] = [];
     for (const r of relations) {

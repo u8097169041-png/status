@@ -3,6 +3,7 @@
  * Zehn Weltregionen decken immer die ganze Menschheit ab; herrscht jemand, wird sein Land oder Machtgebiet daraus herausgelöst.
  * Wenige Dutzend Zahlenreihen statt Milliarden Einzelner, daher kostet es kaum Rechenzeit.
  */
+import { godlike } from '../god/index';
 import { addEvent, beyondLaw, clamp, type Ctx, hash, isOld, living, shift, sigmoid, WEEKS } from '../core';
 import { claimsWorld, conscienceOf } from '../globe/rulers';
 import { populationLoss } from '../globe/index';
@@ -255,7 +256,8 @@ function unrest(c: Ctx, a: FolkArea, ruler: Person | null): void {
   }
   const loyal = pop * 0.004 * (mean(a, 'support') / 50);
   const force = (ruler ? ownForce(ruler) * 3 : 0) + loyal;
-  const win = rng.chance(clamp(sigmoid(1.5 * Math.log(rebels / Math.max(1, force))), 0.01, 0.95));
+  const untouchable = !!ruler && godlike(ruler); // gegen Übermächtige siegt kein Aufstand
+  const win = rng.chance(clamp(sigmoid(1.5 * Math.log(rebels / Math.max(1, force))), 0.01, 0.95)) && !untouchable;
   const dead = Math.round(rebels * rng.range(0.002, 0.02) * (ruler && conscienceOf(ruler) < 0 ? 2 : 1));
   populationLoss(w, dead, a.regionKey);
   if (!ruler) {
