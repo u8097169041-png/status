@@ -25,25 +25,25 @@ export function Home() {
     <div className="home">
       <header className="home-head">
         <h1>Parallelleben</h1>
-        <p>Beschreibe Menschen, verbinde sie miteinander und sieh zu, wie sie ihr eigenes Leben führen.</p>
+        <p>Länder, Macht und Menschen: Sieh zu, wie Regierungen handeln und wie die Bevölkerung darauf antwortet.</p>
         <div className="row wrap">
           <button type="button" className="btn btn-primary btn-big" onClick={() => setState({ screen: 'create' })}><Plus size={20} /> {hasDraft ? 'Entwurf weiterbearbeiten' : 'Neue Welt'}</button>
           <button type="button" className="btn btn-on-field" onClick={() => setImporting(true)}><Upload size={18} /> Importieren</button>
         </div>
       </header>
       <main className="home-main">
-        {worlds && worlds.length > 0 && (
-          <section aria-label="Deine Welten">
-            <h2>Deine Welten</h2>
-            <ul className="plain-list world-list">{worlds.map((w) => <WorldRow key={w.id} w={w} />)}</ul>
-          </section>
-        )}
         <section aria-label="Welt heute">
           <h2>Weltpolitik</h2>
           <ul className="plain-list scenario-list">
             <li><button type="button" className="scenario" onClick={beginToday} disabled={starting !== null}><strong>Welt heute</strong><span>Regierungen ab Januar 2027, Gesetze, Wahlen, Kriege und die Stimmung der Bevölkerung.</span><small>31 Länder, 186 Gruppen</small></button></li>
           </ul>
         </section>
+        {worlds && worlds.length > 0 && (
+          <section aria-label="Deine Welten">
+            <h2>Deine Welten</h2>
+            <ul className="plain-list world-list">{worlds.map((w) => <WorldRow key={w.id} w={w} />)}</ul>
+          </section>
+        )}
         <section aria-label="Beispiele">
           <h2>{worlds?.length ? 'Beispiele' : 'Gleich loslegen'}</h2>
           <ul className="plain-list scenario-list">

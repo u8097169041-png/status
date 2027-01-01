@@ -20,7 +20,7 @@ import { RelationSheet } from './RelationSheet';
 import { TrendsView } from './TrendsView';
 
 const TABS: { id: Tab; label: string; icon: typeof Users }[] = [
-  { id: 'now', label: 'Jetzt', icon: Orbit }, { id: 'globe', label: 'Welt', icon: Globe }, { id: 'people', label: 'Menschen', icon: Users }, { id: 'trends', label: 'Verläufe', icon: Activity },
+  { id: 'globe', label: 'Länder', icon: Globe }, { id: 'now', label: 'Umfeld', icon: Orbit }, { id: 'people', label: 'Menschen', icon: Users }, { id: 'trends', label: 'Verläufe', icon: Activity },
   { id: 'lines', label: 'Linien', icon: Milestone }, { id: 'chronicle', label: 'Chronik', icon: BookOpen },
 ];
 const VIEW = { now: NowView, globe: GlobeTab, people: PeopleView, trends: TrendsView, lines: LinesView, chronicle: ChronicleView };

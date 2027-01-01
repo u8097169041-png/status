@@ -1,11 +1,14 @@
 /** Zustände und Lagen in Worten, aus den Werten abgeleitet. */
 import { age, living, rel, relsOf } from '../engine/core';
+import { seatOf } from '../engine/seat';
 import type { Person, SimEvent, World } from '../engine/types';
 import { EDU_LABEL, gradeText, occLabel, relLabel } from './labels';
 
 export const years = (w: World, p: Person) => Math.max(0, Math.floor(age(w, p)));
 export function roleText(w: World, p: Person): string {
   if (p.prisonUntil !== null && p.prisonUntil > w.week) return 'im Gefängnis';
+  const seat = seatOf(w, p);
+  if (seat) return seat.regime === 'Demokratie' || seat.title === 'Weltherrscher' ? seat.title : `${seat.title} (${seat.regime})`;
   if (p.job?.title && p.occupation !== 'retired' && p.occupation !== 'unemployed') return p.job.title;
   if (p.occupation === 'pupil' && p.education.track && p.education.year) return `${occLabel('pupil', p.gender)}, Klasse ${p.education.year}`;
   if ((p.occupation === 'student' || p.occupation === 'apprentice') && p.education.field) return `${occLabel(p.occupation, p.gender)}, ${p.education.field}`;

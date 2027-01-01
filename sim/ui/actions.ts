@@ -1,4 +1,5 @@
 /** Abläufe der Oberfläche: Welten öffnen, sichern, verzweigen und eingreifen. */
+import { isMighty } from '../engine/seat';
 import { applyIntervention, createWorld, parseWorldText, type Intervention, type World, type WorldDraft, type WorldSettings } from '../engine/index';
 import { pause } from './runner';
 import { deleteWorld, importWorld, listWorlds, loadWorld, saveWorld } from './storage';
@@ -49,7 +50,7 @@ export function control(id: string | null) {
   setState({ playOpen: id !== null, personId: null, sheet: null });
 }
 export function enterWorld(w: World) {
-  setState({ screen: 'world', world: w, tab: 'now', personId: null, eventId: null, sheet: null, playOpen: false, run: null, undo: null, saveError: null, rev: getState().rev + 1 });
+  setState({ screen: 'world', world: w, tab: Object.values(w.people).every((p) => !p.alive) || Object.values(w.people).some((p) => isMighty(w, p)) ? 'globe' : 'now', personId: null, eventId: null, sheet: null, playOpen: false, run: null, undo: null, saveError: null, rev: getState().rev + 1 });
   scrollTo?.(0, 0);
 }
 export async function openWorld(id: string) {

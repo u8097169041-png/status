@@ -104,6 +104,7 @@ export function NationsView() {
   const [layer, setLayer] = useState<Layer>('approval');
   const [sel, setSel] = useState<string | null>(null);
   const p = w.politics;
+  if (w.era === 'premodern') return null;
   if (!p) return <p className="muted">Die Länder erscheinen, sobald die Zeit weiterläuft.</p>;
   const chosen = p.nations.find((n) => n.key === sel) ?? p.nations.find((n) => n.rulerId) ?? p.nations.find((n) => n.key === 'DE')!;
   const news = w.events.filter((e) => e.kind === 'society' && e.importance >= 34).slice(-10).reverse();

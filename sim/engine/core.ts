@@ -100,8 +100,11 @@ export const isOld = (w: World) => w.era === 'premodern';
 /** So lange gilt dieselbe Schlagzeile derselben Person als Wiederholung und nicht mehr als Wendepunkt. */
 const REPEAT_WEEKS = 6 * WEEKS;
 const ALWAYS_NEWS: readonly EventKind[] = ['intervention', 'death', 'birth'];
+/** Wer regiert, dessen privater Alltag ist Nebensache. */
+const PRIVATE: readonly EventKind[] = ['school', 'work', 'money', 'love', 'family', 'friendship', 'conflict', 'mind'];
 export function addEvent(w: World, e: EventInput): SimEvent {
-  let importance = clamp(e.importance);
+  const ruling = PRIVATE.includes(e.kind) && w.folk?.areas.some((a) => a.rulerId === e.who[0]);
+  let importance = clamp(ruling ? e.importance - 20 : e.importance);
   const main = w.people[e.who[0] ?? ''];
   if (main && !ALWAYS_NEWS.includes(e.kind)) {
     const key = `ev.${hash(e.title)}`;

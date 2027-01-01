@@ -150,8 +150,8 @@ function homeTick(w: World, p: Politics, n: Nation) {
   groupTick(w, n, warsOf(p, n.key).length > 0, r);
   if (!n.rulerId) n.approval = clamp(groupApproval(n));
   n.stability = clamp(n.stability + (region.stability + (n.approval - 50) * 0.4 - n.stability) * 0.05);
+  lawTick(w, p, n, r, n.rulerId ? (w.people[n.rulerId]?.name ?? n.leader) : n.office ? 'Die Regierung' : n.leader);
   if (n.rulerId) return;
-  lawTick(w, p, n, r, n.office ? 'Die Regierung' : n.leader);
   const term = n.nextVote !== undefined ? w.week >= n.nextVote : (w.week + hash(n.key)) % (4 * WEEKS) < SPAN;
   if (n.gov === 'democracy' && term && w.week > 26) {
     const stays = r() < 1 / (1 + Math.exp((48 - n.approval) / 6));
@@ -189,6 +189,7 @@ function burden(w: World, p: Politics) {
 }
 
 export function nationsTick(w: World): void {
+  if (w.era === 'premodern') return; // heutige Staaten passen nicht in ein Königreich von früher
   if (!w.politics) initNations(w);
   if (w.week % SPAN !== 0) return;
   const p = w.politics!;

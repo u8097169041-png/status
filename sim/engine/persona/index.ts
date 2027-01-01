@@ -251,7 +251,10 @@ function addPowers(people: PersonDraft[], hits: PowerHit[]) {
 }
 
 function build(text: string, seed: number, existing: { key: string; name: string }[] = []) {
-  const src = (typeof text === 'string' ? text : '').replace(/mafia[- ]boss/gi, 'Mafiaboss');
+  // „Diktator von Russland“ ist ein Amt, keine Beziehung zu einer zweiten Person
+  const ruled: string[] = [];
+  const src = (typeof text === 'string' ? text : '').replace(/mafia[- ]boss/gi, 'Mafiaboss')
+    .replace(/(Diktator|Machthaber)(in)? von (?=(\p{Lu}\p{L}+))/gu, (_m, _t, f: string | undefined, land: string) => { ruled.push(land); return `Präsident${f ?? ''} von `; });
   const s = scan(src, existing);
   const cls = clauses(s);
   const attrs = extractAttrs(s, cls, src);
@@ -290,6 +293,11 @@ function build(text: string, seed: number, existing: { key: string; name: string
   s.people.forEach((p, i) => {
     const own = s.people.length === 1 ? src : [...p.sents].sort((a, b) => a - b).map((k) => { const t = s.sents[k].toks; return t.length ? src.slice(t[0].s, t[t.length - 1].e) : ''; }).filter(Boolean).join('. ');
     people[i].bio = own.replace(/[ \t]+/g, ' ').trim().slice(0, 6000);
+    const land = ruled.find((l) => new RegExp(`Präsident(in)? von ${l}`).test(people[i].bio));
+    if (land) {
+      const title = people[i].gender === 'female' ? 'Diktatorin' : 'Diktator';
+      Object.assign(people[i], { jobTitle: title, bio: people[i].bio.replace(/Präsident(in)? von /g, `${title} von `) });
+    }
     people[i].goals = facts[i].goals.slice(0, 3).map((x) => ({ kind: x.kind, label: x.label, ...(x.target !== null && x.target !== i ? { targetKey: people[x.target].key } : {}) }));
   });
 

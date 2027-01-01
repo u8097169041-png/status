@@ -13,6 +13,8 @@ import { educationText, roleText, situation, years } from '../words';
 import { EventItem } from './EventItem';
 import { Interview } from './Interview';
 import { MightBlock } from './Might';
+import { PowerCircle } from './PowerCircle';
+import { isMighty } from '../../engine/seat';
 import { relationSentence } from './names';
 
 const intervene = (who: string, section: IvSection) => { pause(); setState({ sheet: { type: 'intervene', who, section } }); };
@@ -48,6 +50,7 @@ export function PersonPage({ p }: { p: Person }) {
             <button type="button" className="btn" onClick={() => intervene(p.id, 'values')}><SlidersHorizontal size={18} /> Werte anpassen</button>
           </div>
         )}
+        {p.alive && <PowerCircle w={w} p={p} />}
         {p.alive && <MightBlock w={w} p={p} />}
         <dl className="facts">
           <div><dt>Einfluss im Umfeld</dt><dd>{Math.round(p.power)}</dd></div>
@@ -67,7 +70,7 @@ export function PersonPage({ p }: { p: Person }) {
           </Block>
         )}
         <Block title="Warum?"><Decisions w={w} p={p} /></Block>
-        <Block title="Beziehungen"><Relations w={w} p={p} /></Block>
+        <Block key={isMighty(w, p) ? 'private' : 'all'} title={isMighty(w, p) ? 'Privater Kreis' : 'Beziehungen'} closed={isMighty(w, p)}><Relations w={w} p={p} /></Block>
         {ai?.provider && p.alive && years(w, p) >= 6 && <Block title={`Mit ${p.firstName} sprechen`} closed><Interview key={p.id} p={p} /></Block>}
         <Block title="Erinnerungen" closed>
           {p.memories.length === 0 ? <p className="muted">Noch nichts, das hängen geblieben ist.</p>
