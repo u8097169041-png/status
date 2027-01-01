@@ -1,4 +1,5 @@
 /** Was Menschen mit Macht tun: bevorzugen, kontrollieren, ausbeuten, unterdrücken – oder schützen, teilen, loslassen. */
+import { hunger } from './hunger';
 import type { ActionCtx, ActionDef } from '../actions';
 import { addEvent, bump, clamp, ensureRel, ready, remember, shift } from '../core';
 import type { Reason } from '../types';
@@ -151,7 +152,7 @@ export const POWER_ACTIONS: ActionDef[] = [
     odds: (c) => clamp(0.4 + c.me.skills.leadership / 300 + c.me.traits.charisma / 400, 0.2, 0.85),
     run: (c, why) => {
       if (!c.rng.chance(0.4 + c.me.skills.leadership / 300 + c.me.traits.charisma / 400)) { shift(c.me, 'stress', 4); return done(c, 'Wirbt um mehr Einfluss, ohne viel zu erreichen', 'failure'); }
-      c.me.basePower = clamp(c.me.basePower + (100 - c.me.basePower) * 0.025, 0, 95);
+      c.me.basePower = clamp(c.me.basePower + (100 - c.me.basePower) * 0.025 * (1 + 3 * hunger(c.me)), 0, 99);
       c.me.skills.leadership = clamp(c.me.skills.leadership + 0.5);
       c.me.reputation = clamp(c.me.reputation + 0.5);
       const o = office(c);
@@ -174,7 +175,10 @@ export const POWER_ACTIONS: ActionDef[] = [
       const before = src.might;
       // Nur Übernatürliches darf über die Menschheit hinauswachsen
       const cap = src.kind === 'supernatural' ? UNLIMITED_MIGHT : Math.max(before, c.w.globe.population);
-      src.might = Math.min(cap, before * (src.kind === 'body' ? 1.02 : c.rng.range(1.03, 1.1)));
+      const greed = hunger(c.me);
+      // Übernatürliches wächst bei Machthungrigen ins Unvorstellbare
+      const factor = src.kind === 'body' ? 1.02 : src.kind === 'supernatural' ? c.rng.range(1.1, 1.3 + 3 * greed) : c.rng.range(1.03, 1.1) ** (1 + 4 * greed);
+      src.might = Math.min(cap, before * factor);
       src.reliability = clamp(src.reliability + 1.5);
       if (Math.floor(Math.log10(Math.max(1, src.might))) > Math.floor(Math.log10(Math.max(1, before))) && src.might >= 100 && onceAll(c, 'grow', 52)) addEvent(c.w, { kind: 'power', title: `${c.me.firstName} wird mächtiger`, text: `Was ${c.me.firstName} gehorcht, erreicht eine neue Größenordnung: ${src.label}.`, who: [c.me.id], importance: 50, valence: 25, why });
       return done(c, src.kind === 'supernatural' || src.kind === 'body' ? 'Übt und vertieft die eigenen Kräfte' : 'Baut die eigene Machtbasis weiter aus');

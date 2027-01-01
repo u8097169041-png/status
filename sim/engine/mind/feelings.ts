@@ -1,4 +1,5 @@
 /** Bedürfnisse, Gefühle, Erinnerungen, Grübeln, Hilflosigkeit und langsame Persönlichkeitsdrift. */
+import { hungerTick } from './hunger';
 import { clamp, type Ctx, dev, shift } from '../core';
 import { NEEDS, type Need, type Person, type State, type Trait, type Value, type World } from '../types';
 import type { View } from './view';
@@ -144,6 +145,7 @@ const driftV = (p: Person, k: Value, perYear: number) => { p.values[k] = clamp(p
 export function driftTick(c: Ctx, p: Person, v: View): void {
   const { w } = c;
   if ((w.week + p.seed) % DRIFT_EVERY !== 0) return;
+  hungerTick(p, v.age);
   for (const k of Object.keys(p.habits)) { p.habits[k]! *= 0.975; if (p.habits[k]! < 0.5) delete p.habits[k]; }
   const s = p.state;
   const used = v.age >= 18;

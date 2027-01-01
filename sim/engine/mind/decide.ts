@@ -8,6 +8,7 @@ import { COPING_ACTIONS } from './acts-coping';
 import { POWER_ACTIONS } from './acts-power';
 import { WEAK_ACTIONS } from './acts-weak';
 import { advanceGoals, kindOf } from './goals';
+import { GRABBING, hunger, LETTING_GO } from './hunger';
 import { isAbove, isBelow, viewOf, type View } from './view';
 
 export const MIND_ACTIONS: ActionDef[] = [...POWER_ACTIONS, ...WEAK_ACTIONS, ...COPING_ACTIONS];
@@ -163,12 +164,18 @@ function weigh(def: ActionDef, c: ActionCtx, v: View, add: Add | null): number {
     const inhibition = clamp(v.conscience * 2.1 - 0.35 - loose + (v.oversight - 55) / 100 + (c.rel ? Math.max(0, c.rel.affection) / 250 : 0), 0.04, 1.6);
     part(v.conscience > 0.45 ? 'Hat dabei Skrupel' : 'Ein leiser Rest von Skrupel', -harm * MORAL_WEIGHT * inhibition);
     if (inhibition < 0.3) part('Kennt kaum Skrupel', harm * 5);
+    // Auch Machtgierige halten sich zurück, wenn genau hingesehen wird
+    if (v.oversight > 60) part('Man schaut genau hin', -harm * (v.oversight - 60) * 0.4);
     if (harm >= 0.4) {
       let recent = 0;
       for (let i = Math.max(0, p.decisions.length - HARM_MEMORY); i < p.decisions.length; i++) if (harmful.has(p.decisions[i]!.action)) recent++;
       part('Will den Bogen nicht überspannen', -NORM_FRICTION * harm - recent * HARM_SATIETY);
     }
   } else if (harm < 0) part('Fühlt mit anderen', -harm * Math.max(0, t.empathy - 45) * 0.14);
+
+  const greed = hunger(p);
+  if (greed && GRABBING.has(def.key)) part('Will so viel Macht, wie nur geht', greed * 32);
+  if (greed && LETTING_GO.has(def.key)) part('Gibt keine Macht her', -greed * 60);
 
   // Abwechslung: gerade Getanes reizt weniger, Gewohnheiten nutzen sich langsamer ab
   let same = 0;
@@ -178,7 +185,7 @@ function weigh(def: ActionDef, c: ActionCtx, v: View, add: Add | null): number {
     if (a === def.key) same++;
     else if (categoryOf.get(a) === def.category) kin++;
   }
-  score -= (same * REPEAT_PENALTY + same * same * REPEAT_STEEP + kin * CATEGORY_PENALTY) * (1 - habit / 160);
+  score -= (same * REPEAT_PENALTY + same * same * REPEAT_STEEP + kin * CATEGORY_PENALTY) * (1 - habit / 160) * (GRABBING.has(def.key) ? 1 - greed * 0.85 : 1);
   return score;
 }
 
@@ -234,7 +241,7 @@ function options(c: Ctx, p: Person, v: View): Option[] {
       const other = r ? c.w.people[r.b]! : null;
       if (def.cooldown) {
         const used = p.flags[cdKey(def, other)];
-        if (used !== undefined && c.w.week - used < def.cooldown) continue;
+        if (used !== undefined && c.w.week - used < def.cooldown * (GRABBING.has(def.key) ? 1 - hunger(p) * 0.6 : 1)) continue;
       }
       const ctx: ActionCtx = { w: c.w, rng: c.rng, me: p, other, rel: r, back: r ? (c.w.relations[`${r.b}>${p.id}`] ?? null) : null };
       if (!def.available(ctx)) continue;

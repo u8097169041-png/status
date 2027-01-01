@@ -1,5 +1,5 @@
 /** KI-Person prüfen, begrenzen und mit dem Regelentwurf zusammenführen. */
-import { SKILLS, STATES, TRAITS, VALUES, type PersonDraft } from '../engine/types';
+import { SKILLS, STATES, TRAITS, VALUES, type PersonDraft, POWER_SOURCE_KINDS, UNLIMITED_MIGHT } from '../engine/types';
 import { EDUCATION, GENDERS, GOAL_KINDS, isBlocked, list, MONEY_MAX, MONEY_MIN, num, obj, OCCUPATIONS, ORIENTATIONS, pick, str } from './common';
 
 const MAX_GOALS = 5;
@@ -93,6 +93,15 @@ export function mergePerson(rawValue: unknown, base: PersonDraft, source: string
     goals: goals.length ? goals : base.goals, conditions: conditions.length ? conditions : base.conditions,
     evidence: evidence.slice(0, MAX_EVIDENCE), pinned: [...base.pinned],
   };
+  const named = list(raw.powers).flatMap((x) => {
+    const o = obj(x);
+    const label = str(o.label, 80);
+    const might = num(o.might, 0, UNLIMITED_MIGHT);
+    return label && might !== null ? [{ kind: pick(o.kind, POWER_SOURCE_KINDS) ?? ('supernatural' as const), label, might, reliability: 85 }] : [];
+  }).slice(0, 6);
+  // Die KI ersetzt die geschätzten Kräfte nur, wenn sie selbst welche nennt
+  const powers = named.length ? named : base.powers;
+  if (powers?.length) out.powers = powers;
   // Als „ausdrücklich genannt“ gilt nur, was als Zahl wirklich im Text steht.
   const numbers = new Set((source.replace(/(\d)[.\s](?=\d{3}\b)/g, '$1').match(/\d+/g) ?? []).map(Number));
   const current: Record<string, number | undefined> = { ...out.traits, ...out.state, power: out.basePower, reputation: out.reputation, money: Math.abs(out.money), age: out.age };

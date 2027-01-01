@@ -2,6 +2,7 @@
 import { UNLIMITED_MIGHT, type PowerSourceKind } from '../types';
 import { marked, tokenAt, type Clauses } from './clauses';
 import type { Scan } from './detect';
+import { SUPER_MIGHT } from './super';
 import { num, quote, rx } from './text';
 
 export interface Found { kind: PowerSourceKind; label: string; might: number; reliability: number }
@@ -20,8 +21,10 @@ function amount(s: string | undefined, fallback: number): number {
 }
 
 interface Rule { re: RegExp; kind: PowerSourceKind; label: string; might: (n: string | undefined) => number; reliability: number }
-const R = (pattern: string, kind: PowerSourceKind, label: string, might: number | ((n: string | undefined) => number), reliability = 80): Rule =>
-  ({ re: rx(pattern), kind, label, might: typeof might === 'number' ? () => might : might, reliability });
+const R = (pattern: string, kind: PowerSourceKind, label: string, might: number | ((n: string | undefined) => number), reliability = 80): Rule => {
+  const strength = kind === 'supernatural' ? (SUPER_MIGHT[label] ?? might) : might;
+  return { re: rx(pattern), kind, label, might: typeof strength === 'number' ? () => strength : strength, reliability };
+};
 const ARMY = '(?:mann|männern?|söldnern?|soldaten|kämpfern?|leuten|men|soldiers)';
 const HAS = '(?:hat|haben|besitzt|beherrscht|kann|nutzt|verfügt über|mit|has|wields|controls|uses)';
 /** Genauere Wendungen zuerst; je Art und Textstelle zählt nur der erste Treffer. */

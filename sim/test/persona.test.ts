@@ -188,7 +188,7 @@ describe('besondere Machtquellen', () => {
     ['Tom kann 10.000 Menschen besiegen.', 10_000, 10_000],
     ['Der Diktator Rex hat Atomwaffen.', 1e8, 1e9],
     ['Nora beherrscht die ganze Welt.', 8e9, 9e9],
-    ['Kira ist eine mächtige Magierin.', 1000, 1e6],
+    ['Kira ist eine mächtige Magierin.', 1e10, 1e11], // Übernatürliches ist bewusst gewaltig
     ['Kira ist unsterblich.', 100, 1e4],
     ['Kira kann Gedanken lesen.', 2, 1000],
   ])('%s', (text, lo, hi) => {

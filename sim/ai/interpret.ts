@@ -2,7 +2,7 @@
 import { age, hash, isKin, living, rel } from '../engine/core';
 import { FATE_KEYS, type FateKey, type Intervention, type NumericField } from '../engine/interventions';
 import { randomDraft } from '../engine/persona/index';
-import { NEEDS, RELATION_KINDS, SKILLS, STATES, TRAITS, VALUES, type Id, type Person, type World } from '../engine/types';
+import { NEEDS, POWER_SOURCE_KINDS, RELATION_KINDS, UNLIMITED_MIGHT, SKILLS, STATES, TRAITS, VALUES, type Id, type Person, type World } from '../engine/types';
 import { data, DATA_RULE, GENDERS, GOAL_KINDS, isBlocked, LIMITS, list, MONEY_MAX, MONEY_MIN, num, obj, PERSON_FORMAT, PERSON_RULES, pick, safeKind, SCALE, str } from './common';
 import { aiError, AiError } from './errors';
 import { mergePerson } from './person';
@@ -31,6 +31,8 @@ needs (Bedürfnisse, 100 = gesättigt): ${NEEDS.join(', ')}.
 
 ERLAUBTE EINGRIFFE (Personen immer mit ihrer id):
 {"type":"set","who":"p1","field":"traits.intelligence","value":70} – absoluter neuer Wert; field = traits.*, state.*, needs.*, skills.*, values.*, basePower, reputation, money
+{"type":"addPower","who":"p1","kind":"${POWER_SOURCE_KINDS.join('|')}","label":"kurz, was die Kraft kann","might":10000000000} – übernatürliche und andere Kräfte. might = wie viele Durchschnittsmenschen man damit bezwingen könnte (ganze Welt 8e9). Übernatürliches ruhig unvorstellbar groß (1e10 bis 1e18).
+{"type":"removePower","who":"p1","powerId":"pw3"}
 {"type":"identity","who":"p1","patch":{"name":"…","bio":"…"}}
 {"type":"fate","key":"lottery","who":"p1","other":"p2"} – key: ${FATE_KEYS.join(', ')}. other nur bei Ereignissen zwischen zweien. recession/boom betreffen alle.
 {"type":"relation","a":"p1","b":"p2","kind":"friend","affection":40,"trust":50,"fear":0,"mutual":true} – kind = was b für a ist (${RELATION_KINDS.join(', ')}); nur genannte Felder angeben; affection −100..100
@@ -50,7 +52,7 @@ ${LIMITS}
 
 Antworte NUR mit JSON: {"interventions":[…]}`;
 // Bewusst locker: Die genaue Form je Art prüft validate().
-const SCHEMA = { type: 'object', properties: { interventions: { type: 'array', items: { type: 'object', properties: { type: { type: 'string', enum: ['set', 'identity', 'fate', 'relation', 'goal', 'dropGoal', 'addPerson', 'custom'] } }, required: ['type'] } } }, required: ['interventions'] };
+const SCHEMA = { type: 'object', properties: { interventions: { type: 'array', items: { type: 'object', properties: { type: { type: 'string', enum: ['set', 'addPower', 'removePower', 'identity', 'fate', 'relation', 'goal', 'dropGoal', 'addPerson', 'custom'] } }, required: ['type'] } } }, required: ['interventions'] };
 
 function context(w: World, text: string, focus: Id | null): string {
   const people = living(w);
@@ -60,7 +62,7 @@ function context(w: World, text: string, focus: Id | null): string {
   const r = (o: Record<string, number>) => Object.entries(o).map(([k, v]) => `${k} ${Math.round(v)}`).join(', ');
   return [
     `Ausgewählt: ${focus && w.people[focus] ? `${focus} (${w.people[focus].name})` : 'niemand'}`,
-    ...named.map((p) => `Aktuelle Werte ${p.id}: ${r(p.traits)}; ${r(p.state)}; basePower ${Math.round(p.basePower)}, reputation ${Math.round(p.reputation)}, money ${Math.round(p.money)}; Ziele: ${p.goals.filter((g) => g.status === 'active').map((g) => `${g.id} ${g.label}`).join(' | ') || 'keine'}`),
+    ...named.map((p) => `Aktuelle Werte ${p.id}: ${r(p.traits)}; ${r(p.state)}; basePower ${Math.round(p.basePower)}, reputation ${Math.round(p.reputation)}, money ${Math.round(p.money)}; Kräfte: ${(p.powers ?? []).map((x) => `${x.id} ${x.label}`).join(' | ') || 'keine'}; Ziele: ${p.goals.filter((g) => g.status === 'active').map((g) => `${g.id} ${g.label}`).join(' | ') || 'keine'}`),
     'Personen:', ...shown.map((p) => `${p.id}: ${p.name}, ${Math.floor(age(w, p))} J., ${p.job?.title ?? p.occupation}`),
   ].join('\n');
 }
@@ -86,6 +88,13 @@ export function validate(w: World, value: unknown, focus: Id | null, source: str
         const v = field === 'money' ? num(o.value, MONEY_MIN, MONEY_MAX) : num(o.value);
         return who && field && v !== null ? { type: 'set', who: who.id, field, value: v } : null;
       }
+      case 'addPower': {
+        const label = str(o.label, 80);
+        const might = num(o.might, 0, UNLIMITED_MIGHT);
+        return who && label && might !== null ? { type: 'addPower', who: who.id, kind: pick(o.kind, POWER_SOURCE_KINDS) ?? 'supernatural', label, might } : null;
+      }
+      case 'removePower':
+        return who && who.powers.some((x) => x.id === o.powerId) ? { type: 'removePower', who: who.id, powerId: o.powerId as Id } : null;
       case 'identity': {
         const name = str(obj(o.patch).name, 60);
         const bio = str(obj(o.patch).bio, 1000);
