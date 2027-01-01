@@ -1,9 +1,13 @@
+/** Soziales Modul: Beziehungen, Liebe, Familie, Konflikte, Gerüchte, Neue von außen. */
 import type { ActionDef } from '../actions';
-import type { Ctx } from '../core';
-import type { Id, RelationKind, World } from '../types';
-export function socialTick(_c: Ctx): void {}
-/** Beziehungsart setzen und beide Kanten stimmig initialisieren (Verwandtschaft -> parentIds/childIds, Partner -> partnerId). */
-export function setRelation(_w: World, _a: Id, _b: Id, _kind: RelationKind, _init: { affection?: number; trust?: number; fear?: number; respect?: number; locked?: boolean } = {}): void {}
-/** Nach dem Anlegen aller Personen: fehlende Kanten ableiten (Geschwister, gleiche Schule/Firma, Nachbarschaft). */
-export function initSocial(_c: Ctx): void {}
-export const ACTIONS: ActionDef[] = [];
+import { BOND } from './actions-bond';
+import { CONFLICT } from './actions-conflict';
+import { FAMILY } from './actions-family';
+import { LOVE } from './actions-love';
+
+export { describeRelation, RELATION_LABEL } from './labels';
+export { initSocial, setRelation } from './relations';
+export { reactTo, type Reaction, type Tone } from './react';
+export { canRomance } from './rules';
+export { socialTick } from './tick';
+export const ACTIONS: ActionDef[] = [...BOND, ...CONFLICT, ...LOVE, ...FAMILY];

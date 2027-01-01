@@ -149,6 +149,62 @@ export interface Condition {
   chronic: boolean;
 }
 
+// ---------- Machtzahl: wie vielen Durchschnittsmenschen wäre jemand gewachsen ----------
+export const POWER_SOURCE_KINDS = ['body', 'weapon', 'followers', 'army', 'machines', 'office', 'wealth', 'influence', 'supernatural'] as const;
+export type PowerSourceKind = (typeof POWER_SOURCE_KINDS)[number];
+/** Machtquelle über das Alltägliche hinaus: Roboterarmee, Magie, Unsterblichkeit, Privatarmee … */
+export interface PowerSource {
+  id: Id;
+  kind: PowerSourceKind;
+  label: string; // "Tausende gehorsame Kampfroboter"
+  /** Gegenwert in Durchschnittsmenschen (1 = ein Mensch). Kann die Weltbevölkerung übersteigen; unbegrenzt = UNLIMITED_MIGHT. */
+  might: number;
+  reliability: number; // 0..100: wie sicher sie gehorcht/funktioniert
+  sinceWeek: number;
+  fixed?: boolean; // vom Nutzer festgelegt
+}
+/** „Unendliche“ Macht; endliche Zahl, damit JSON und Diagramme funktionieren. Anzeige: „unbegrenzt“. */
+export const UNLIMITED_MIGHT = 1e15;
+export interface Might {
+  total: number; // Machtzahl in Durchschnittsmenschen, >= 0.05
+  parts: { label: string; kind: PowerSourceKind; value: number }[]; // Zusammensetzung, größte zuerst
+}
+
+// ---------- Die ganze Welt (statistisch simuliert) ----------
+export interface Region {
+  key: string;
+  name: string; // "Europa", "Subsahara-Afrika" …
+  population: number;
+  fertility: number; // Kinder je Frau
+  lifeExpectancy: number;
+  wealth: number; // BIP pro Kopf, €
+  stability: number; // 0..100
+  war: number; // 0..100 Kriegsintensität
+}
+export interface Globe {
+  population: number; // Summe der Regionen, Start ca. 8,2 Mrd. (2025)
+  regions: Region[];
+  technology: number; // 100 = Start
+  warming: number; // °C gegenüber vorindustriell
+  tension: number; // 0..100 Weltspannung
+  /** laufende Großereignisse */
+  crises: { key: string; label: string; severity: number; until: number; regionKeys: string[] }[];
+  rulerId: Id | null; // wer die ganze Welt beherrscht, falls jemand
+  history: { week: number; population: number; tension: number; technology: number; warming: number }[]; // jährlich
+}
+
+// ---------- Selbst spielen ----------
+/** Zeile im Szenenverlauf. 'say' = gesprochen (kräftig), 'act' = Handlung/Reaktion (gedämpft), 'info' = Folge/Systemhinweis. */
+export interface SceneLine {
+  id: number;
+  week: number;
+  kind: 'say' | 'act' | 'info';
+  who: Id | null;
+  to: Id[];
+  text: string; // höchstens ein Satz
+  byUser: boolean;
+}
+
 // ---------- Person ----------
 export interface Person {
   id: Id;
@@ -172,6 +228,8 @@ export interface Person {
   /** Macht = tatsächliche Möglichkeit, andere zu etwas zu bringen. Wird aus basePower, Amt, Geld, Ansehen abgeleitet. */
   power: number;
   basePower: number; // aus Text/Nutzer: Macht unabhängig von Beruf und Geld (z. B. König, Mafiaboss, Kraft, Familienname)
+  powers: PowerSource[]; // besondere Machtquellen, meist leer
+  might: Might; // Machtzahl, wöchentlich neu berechnet (globe/might.ts)
   reputation: number; // 0..100, öffentliches Ansehen
   money: number; // Vermögen €, negativ = Schulden
   income: number; // €/Monat netto gesamt
@@ -206,6 +264,7 @@ export interface PersonSample {
   week: number;
   mood: number; stress: number; health: number; power: number; reputation: number; money: number; income: number;
   selfEsteem: number; loneliness: number; entitlement: number; resentment: number; grade: number | null;
+  might?: number; // Machtzahl (fehlt in alten Ständen)
   occupation: Occupation; partnerId: Id | null; // für Lebenslinien
 }
 
@@ -252,6 +311,8 @@ export interface World {
   rng: number; // Zustand des Zufallsgenerators
   week: number; // vergangene Wochen seit Start
   startYear: number;
+  /** Epoche der Lebenswelt; fehlt = 'modern' */
+  era?: 'modern' | 'premodern';
   settings: WorldSettings;
   economy: Economy;
   people: Record<Id, Person>;
@@ -260,6 +321,10 @@ export interface World {
   orgs: Record<Id, Org>;
   events: SimEvent[]; // aufsteigend, alltägliche werden bei Überlauf ausgedünnt
   nextId: number;
+  globe: Globe;
+  /** vom Nutzer gesteuerte Person; sie entscheidet nicht selbst */
+  controlledId: Id | null;
+  scene: SceneLine[]; // höchstens 400
   /** jährliche Gesellschaftswerte für Diagramme */
   history: { week: number; avgMood: number; avgStress: number; avgMoney: number; alive: number; powerGini: number; conflict: number }[];
 }
@@ -276,6 +341,8 @@ export interface PersonDraft {
   skills: Record<Skill, number>;
   state: Partial<Record<State, number>>;
   basePower: number;
+  /** aus dem Text erkannte besondere Machtquellen; fehlt = keine */
+  powers?: { kind: PowerSourceKind; label: string; might: number; reliability: number }[];
   reputation: number;
   money: number;
   occupation: Occupation;

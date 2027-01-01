@@ -28,7 +28,9 @@
     "sim:build": "vite build --config sim/vite.config.ts",
     "sim:start": "npm run sim:build && vite preview --config sim/vite.config.ts",
     "sim:test": "vitest run --config sim/vite.config.ts",
-    "sim:types": "tsc -p sim/tsconfig.json"
+    "sim:types": "tsc -p sim/tsconfig.json",
+    "sim:single": "node scripts/build-sim-single.mjs",
+    "sim:serve": "node scripts/sim-server.mjs"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^6.0.1",

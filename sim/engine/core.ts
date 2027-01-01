@@ -96,8 +96,20 @@ export function shift(p: Person, key: State, delta: number) {
 export interface EventInput {
   kind: EventKind; title: string; text: string; who: Id[]; importance: number; valence?: number; causeId?: number; why?: Reason[];
 }
+export const isOld = (w: World) => w.era === 'premodern';
+/** So lange gilt dieselbe Schlagzeile derselben Person als Wiederholung und nicht mehr als Wendepunkt. */
+const REPEAT_WEEKS = 6 * WEEKS;
+const ALWAYS_NEWS: readonly EventKind[] = ['intervention', 'death', 'birth'];
 export function addEvent(w: World, e: EventInput): SimEvent {
-  const ev: SimEvent = { id: w.nextId++, week: w.week, valence: 0, ...e, importance: clamp(e.importance) };
+  let importance = clamp(e.importance);
+  const main = w.people[e.who[0] ?? ''];
+  if (main && !ALWAYS_NEWS.includes(e.kind)) {
+    const key = `ev.${hash(e.title)}`;
+    const last = main.flags[key];
+    if (last !== undefined && w.week - last < REPEAT_WEEKS) importance = Math.min(importance, 24);
+    main.flags[key] = w.week;
+  }
+  const ev: SimEvent = { id: w.nextId++, week: w.week, valence: 0, ...e, importance };
   w.events.push(ev);
   return ev;
 }

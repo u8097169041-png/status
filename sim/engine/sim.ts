@@ -1,7 +1,9 @@
 /** Ablauf eines Simulationsschritts und öffentliche Schnittstelle der Engine. */
 import { ctxOf, living, WEEKS } from './core';
+import { computeMight, globeTick } from './globe/index';
 import { lifeTick, macroTick } from './life/index';
 import { decideAndAct, mindTick } from './mind/index';
+import { playTick } from './play/index';
 import { socialTick } from './social/index';
 import type { Person, World } from './types';
 
@@ -11,6 +13,7 @@ const MAX_EVENTS = 6000;
 export function tick(w: World): void {
   const c = ctxOf(w);
   w.week++;
+  globeTick(c); // Weltbevölkerung, Regionen, Krisen
   macroTick(c); // Konjunktur, Gesellschaft
   for (const p of living(w)) mindTick(c, p); // Bedürfnisse, Gefühle, Machtpsychologie, Ziele, Macht ableiten
   const order = living(w);
@@ -18,9 +21,11 @@ export function tick(w: World): void {
     const j = c.rng.int(0, i);
     [order[i], order[j]] = [order[j]!, order[i]!];
   }
-  for (const p of order) if (p.alive) decideAndAct(c, p); // eigenständige Entscheidungen
+  for (const p of order) if (p.alive && p.id !== w.controlledId) decideAndAct(c, p); // eigenständige Entscheidungen
   socialTick(c); // Alltagskontakte, Beziehungsdynamik, Gerüchte, Gruppen
   for (const p of living(w)) lifeTick(c, p); // Schule, Arbeit, Geld, Gesundheit, Familie, Tod
+  for (const p of living(w)) p.might = computeMight(w, p);
+  if (w.controlledId) playTick(c);
   if (w.week % 4 === 0) for (const p of living(w)) p.history.push(sample(p, w.week));
   if (w.week % 13 === 0) w.history.push(worldSample(w));
   if (w.events.length > MAX_EVENTS) prune(w);
@@ -35,7 +40,7 @@ export function sample(p: Person, week: number): Person['history'][number] {
   return {
     week, mood: r(s.mood), stress: r(s.stress), health: r(s.health), power: r(p.power), reputation: r(p.reputation), money: Math.round(p.money), income: Math.round(p.income),
     selfEsteem: r(s.selfEsteem), loneliness: r(s.loneliness), entitlement: r(s.entitlement), resentment: r(s.resentment), grade: p.education.track ? r(p.education.grade) : null,
-    occupation: p.occupation, partnerId: p.partnerId,
+    might: p.might.total, occupation: p.occupation, partnerId: p.partnerId,
   };
 }
 export function worldSample(w: World): World['history'][number] {

@@ -24,6 +24,17 @@ Text → Werte → Lage → Entscheidung → Folge → veränderte Lage. Jede En
   (Lebenserwartung ~79/83, Scheidungsrate ~35–40 % der Ehen, Arbeitslosigkeit ~6 %, Kinder ~1,4 je Frau, Erstheirat Anfang 30, Studium ~50 % eines Jahrgangs).
   Nicht-moderne Szenarien (König, Diktator) laufen über Org.kind 'realm' und niedrige oversight.
 
+## Machtzahl und Welt
+- `power` (0..100) ist soziale Macht im Umfeld. `might` ist die **Machtzahl**: gegen wie viele Durchschnittsmenschen könnte sich diese Person mit allem, was ihr gehorcht, durchsetzen?
+  Ein Durchschnittserwachsener = 1, Kind < 1, Kampfsportler 2–4, Polizeichefin Hunderte, Präsident einer Großmacht Hunderte Millionen, Roboterarmee je nach Größe,
+  gottgleiche Wesen über der Weltbevölkerung, unbegrenzt = UNLIMITED_MIGHT. Immer gegen die aktuelle Weltbevölkerung eingeordnet.
+- `globe` simuliert die ganze Menschheit statistisch (Regionen, Geburten, Tode, Kriege, Pandemien, Technik, Klima). UN-nahe Basis: 2025 ≈ 8,2 Mrd., 2050 ≈ 9,6 Mrd., Höhepunkt ≈ 10,3 Mrd. um 2084; abweichend je nach Ereignissen.
+- Übernatürliches ist erlaubt, wenn der Nutzer es beschreibt (`powers`); von selbst entsteht es nicht.
+
+## Selbst spielen
+- Jede Person kann jederzeit übernommen und wieder freigegeben werden. Gesteuerte Personen entscheiden nicht selbst, altern und erleben aber weiter.
+- Antworten sind KURZ: je reagierende Person höchstens ein Satz Reaktion ('act') und ein Satz Rede ('say'). Keine Romane. Rede kräftig, Beschreibung gedämpft.
+
 ## Grenzen
 Keine sexuellen Inhalte. Keine romantische/attraktive Kante zwischen Minderjährigen und Erwachsenen (Alter < 18 mit ≥ 18); Jugendliche nur harmlose Schwärmerei/Beziehung untereinander.
 Gewalt und Missbrauch nur sachlich benannt. Suizid und Selbstverletzung werden nicht simuliert. Fiktive Personen.

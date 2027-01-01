@@ -1,5 +1,6 @@
 /** Aus einem Entwurf eine lauffähige Welt machen. */
 import { clamp, ctxOf, hash, newId, WEEKS } from './core';
+import { computeMight, createGlobe } from './globe/index';
 import { initLife } from './life/index';
 import { derivePower, initMind } from './mind/index';
 import { sample, worldSample } from './sim';
@@ -15,6 +16,7 @@ export function emptyWorld(name: string, seed: number, settings: Partial<WorldSe
     settings: { chance: 1, newcomers: true, maxPeople: 40, ...settings },
     economy: { phase: 'normal', phaseUntil: 80, unemployment: 6, inflation: 2, priceIndex: 1 },
     people: {}, order: [], relations: {}, orgs: {}, events: [], nextId: 1, history: [],
+    globe: createGlobe(startYear), controlledId: null, scene: [],
   };
 }
 
@@ -32,9 +34,10 @@ export function addPersonFromDraft(w: World, d: PersonDraft, origin: Person['ori
   if (!given('entitlement')) state.entitlement = clamp((d.basePower - 40) * 0.5 + (50 - t.honesty) * 0.4 + 10);
   const p: Person = {
     id, name: d.name, firstName: d.name.split(/\s+/)[0] || d.name, gender: d.gender, birthWeek: w.week - Math.round(d.age * WEEKS) - c.rng.int(0, 51), origin, bio: d.bio,
-    seed: hash(`${w.seed}:${id}:${d.name}`), color: w.order.length, alive: true, death: null,
+    seed: hash(`${d.key}:${d.bio.slice(0, 40)}`), color: w.order.length, alive: true, death: null,
     traits: { ...t }, state, needs: Object.fromEntries(NEEDS.map((n) => [n, 55])) as Record<Need, number>, values: { ...d.values }, skills: { ...d.skills },
-    power: d.basePower, basePower: d.basePower, reputation: d.reputation, money: d.money, income: 0, expenses: 0,
+    power: d.basePower, basePower: d.basePower, might: { total: 1, parts: [] },
+    powers: (d.powers ?? []).map((x) => ({ ...x, id: newId(w, 'm'), sinceWeek: w.week, fixed: true })), reputation: d.reputation, money: d.money, income: 0, expenses: 0,
     occupation: d.occupation, job: null,
     education: { level: d.educationLevel, track: null, field: null, grade: 3, year: 0, progress: 0, orgId: null, finalGrade: null },
     orgIds: [], conditions: d.conditions.map((x) => ({ ...x, sinceWeek: w.week, chronic: false })),
@@ -43,13 +46,23 @@ export function addPersonFromDraft(w: World, d: PersonDraft, origin: Person['ori
   };
   w.people[id] = p;
   w.order.push(id);
+  p.might = computeMight(w, p);
   initLife(c, p, { jobTitle: d.jobTitle, jobLevel: d.jobLevel, pinned: d.pinned });
   return p;
+}
+
+const OLD_WORDS = /königreich|kaiserreich|fürstentum|mittelalter|kingdom|(?<![a-zäöü])(könig|königin|kaiser|kaiserin|fürst|fürstin|sultan|pharao|zar|ritter|burg|knappe|magd|knecht)(?![a-zäöü])|im jahr (1[0-7]\d\d|\d{3})(?!\d)/i;
+const NEW_WORDS = /handy|smartphone|internet|computer|firma|konzern|roboter|diktat|präsident|minister|partei|abitur|studi|auto(?![a-zäöü])|büro/i;
+/** Vormodern, wenn Text oder Reich danach klingen und nichts Heutiges vorkommt (ein moderner Diktator bleibt modern). */
+export function eraOf(draft: WorldDraft): 'modern' | 'premodern' {
+  const text = [draft.name, draft.description, ...draft.people.flatMap((p) => [p.bio, p.jobTitle ?? ''])].join(' ');
+  return OLD_WORDS.test(text) && !NEW_WORDS.test(text) ? 'premodern' : 'modern';
 }
 
 export function createWorld(draft: WorldDraft, seed: number, settings: Partial<WorldSettings> = {}): World {
   const w = emptyWorld(draft.name, seed, settings);
   w.description = draft.description;
+  w.era = eraOf(draft);
   const ids: Record<string, Id> = {};
   for (const d of draft.people) ids[d.key] = addPersonFromDraft(w, d).id;
   for (const o of draft.orgs) {
@@ -75,6 +88,7 @@ export function createWorld(draft: WorldDraft, seed: number, settings: Partial<W
     }
     p.power = derivePower(w, p);
   }
+  for (const id of w.order) w.people[id]!.might = computeMight(w, w.people[id]!);
   for (const id of w.order) { initMind(c, w.people[id]!); w.people[id]!.history.push(sample(w.people[id]!, 0)); }
   w.history.push(worldSample(w));
   return w;
