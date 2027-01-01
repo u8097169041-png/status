@@ -50,7 +50,7 @@ export const jumpToTurn = () => start('turn', getState().world!.week + TURN_LIMI
 function start(mode: 'play' | 'jump' | 'turn', to: number) {
   const w = getState().world;
   if (!w) return;
-  if (living(w).length === 0) { toast('In dieser Welt lebt niemand mehr. Füge über „Eingreifen“ eine neue Person hinzu.'); return; }
+  if (w.order.length > 0 && living(w).length === 0) { toast('In dieser Welt lebt niemand mehr. Füge über „Eingreifen“ eine neue Person hinzu.'); return; }
   const my = ++token;
   base = makeBaseline();
   const from = w.week;
@@ -75,7 +75,7 @@ function start(mode: 'play' | 'jump' | 'turn', to: number) {
         moved = true;
         if (mode === 'turn') found = findTurn();
         if (w.week >= to || found !== null) { end = true; break; }
-        if (!w.order.some((id) => w.people[id]!.alive)) { end = true; break; }
+        if (w.order.length > 0 && !w.order.some((id) => w.people[id]!.alive)) { end = true; break; }
       }
     } catch (e) {
       console.error(e);
@@ -100,7 +100,7 @@ function findTurn(): number | null {
 function finish(mode: string, found: number | null) {
   token++;
   const w = getState().world!;
-  const dead = !w.order.some((id) => w.people[id]!.alive);
+  const dead = w.order.length > 0 && !w.order.some((id) => w.people[id]!.alive);
   touch({ run: null, eventId: found, ...(mode === 'play' ? {} : { sheet: { type: 'recap' as const, base: base!, until: w.week } }) });
   if (dead) toast('Nun lebt niemand mehr. Füge über „Eingreifen“ eine neue Person hinzu, oder sieh dir die Chronik an.');
   else if (mode === 'turn' && found === null) toast('In 20 Jahren gab es keinen Wendepunkt.');

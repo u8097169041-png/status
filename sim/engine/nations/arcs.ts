@@ -32,7 +32,7 @@ export const STORIES: Record<string, Story> = {
     S('Unruhe in der Armee von {land}', 'Offiziere treffen sich hinter verschlossenen Türen.', 42, -25),
     S('Panzer in der Hauptstadt von {land}', 'Teile der Armee stellen sich gegen {chef}. Niemand weiß, wer befiehlt.', 72, -60, (x) => hit(x, -4, -20, -5)),
     S('Putsch in {land} gescheitert', 'Die Bevölkerung stellt sich den Panzern in den Weg.', 60, 30, (x) => hit(x, 9, 10)),
-    S('Die Generäle übernehmen {land}', 'Ausgangssperre, Zensur, Verhaftungen.', 76, -70, (x) => { if (!x.n.rulerId) { x.n.gov = 'autocracy'; x.n.leader = newLeader(x.r); x.n.approval = 35; } hit(x, 0, -8, -6); }),
+    S('Die Generäle übernehmen {land}', 'Ausgangssperre, Zensur, Verhaftungen.', 76, -70, (x) => { if (!x.n.rulerId) { x.n.gov = 'autocracy'; x.n.leader = newLeader(x.r); delete x.n.office; x.n.approval = 35; } hit(x, 0, -8, -6); }),
   ] },
   boom: { target: 'nation', steps: [
     S('Fund in {land}', 'Unter der Erde liegt ein Rohstoff, den die ganze Welt braucht.', 40, 35),

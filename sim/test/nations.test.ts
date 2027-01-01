@@ -26,7 +26,7 @@ describe('Länder', () => {
     expect(news).toHaveLength(1);
     applyWorldNews(w, news[0]!);
     expect(before - pl().stability).toBeLessThanOrEqual(25);
-    expect(w.politics!.wars).toHaveLength(1);
+    expect(w.politics!.wars.some((x) => x.b === 'PL')).toBe(true);
   });
   it('bleiben gespeichert und entstehen in älteren Welten neu', () => {
     const w = make(5);
@@ -36,4 +36,22 @@ describe('Länder', () => {
     run(w, 1);
     expect(w.politics!.nations.length).toBeGreaterThan(25);
   });
+});
+
+describe('Welt heute', () => {
+  const today = () => createWorld({ name: 'Welt heute', description: '', people: [], relations: [], orgs: [], source: 'rules' }, 7, { newcomers: false });
+  it('startet mit wirklicher Ausgangslage und Gruppen und läuft ohne Personen', () => {
+    const w = today();
+    if (w.startYear !== 2027) return;
+    const de = () => w.politics!.nations.find((n) => n.key === 'DE')!;
+    expect(de().office).toContain('Merz');
+    expect(de().groups).toHaveLength(6);
+    expect(w.politics!.wars).toHaveLength(1);
+    run(w, 10 * 52);
+    expect(w.events.some((e) => /Preisdeckel|Steuersenkungen|Sparpaket|Klimaschutz|Grenzen|Mindestlohn|Paket|Programm|Reform/.test(e.title))).toBe(true);
+    const names = /Merz|Trump|Putin|Macron|Meloni|Modi|Xi Jinping/;
+    expect(w.events.some((e) => names.test(e.title + e.text))).toBe(false);
+    for (const n of w.politics!.nations) for (const g of n.groups!) { expect(g.satisfaction).toBeGreaterThanOrEqual(0); expect(g.satisfaction).toBeLessThanOrEqual(100); }
+    expect(importWorld(exportWorld(w)).politics).toEqual(w.politics);
+  }, 30_000);
 });

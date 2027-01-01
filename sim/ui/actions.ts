@@ -71,6 +71,10 @@ export function beginFromText(name: string, text: string) {
   const seed = newSeed();
   try { beginWorld({ ...parseWorldText(text, seed), name }, seed, {}); } catch (e) { console.error(e); toast('Das Szenario ließ sich nicht starten. Lade die Seite neu.', { tone: 'bad' }); }
 }
+/** Welt ohne Einzelpersonen: Länder, Regierungen und Bevölkerungsgruppen ab Januar 2027. */
+export function beginToday() {
+  if (beginWorld({ name: 'Welt heute', description: '', people: [], relations: [], orgs: [], source: 'rules' }, newSeed(), { newcomers: false })) setState({ tab: 'globe' });
+}
 export async function goHome() {
   pause();
   writeDraft();

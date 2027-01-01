@@ -2,7 +2,7 @@
 import { Sparkles, Swords } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { aiDirect } from '../../ai/index';
-import { leaderName, nationPopulation, relationOf, warsOf } from '../../engine/nations/index';
+import { GROUPS, leaderName, moodOf, nationPopulation, relationOf, warsOf } from '../../engine/nations/index';
 import { NATIONS } from '../../engine/nations/data';
 import { mightNumber } from '../../engine/globe/index';
 import type { Nation, World } from '../../engine/types';
@@ -29,16 +29,42 @@ function Detail({ w, n }: { w: World; n: Nation }) {
     <div className="nat-card" aria-live="polite">
       <h4>{n.name}</h4>
       <p className="muted">{GOV[n.gov]} · {mightNumber(Math.round(nationPopulation(w, n)))} Menschen · {BLOC[n.bloc]}</p>
-      <p>Regierung: {ruler ? <button type="button" className="link" onClick={() => setState({ personId: ruler.id })}>{ruler.name}</button> : leaderName(w, n)}</p>
+      <p>Regierung: {ruler ? <button type="button" className="link" onClick={() => setState({ personId: ruler.id })}>{ruler.name}</button> : n.office ?? leaderName(w, n)}</p>
+      {n.office && !ruler && <p className="muted nat-legend">Ausgangslage Januar 2027, Zustimmung geschätzt. Alles Weitere ist Simulation.</p>}
+      {n.nextVote !== undefined && !ruler && n.gov === 'democracy' && <p>Nächste Wahl: {dateLabel(w, n.nextVote)}</p>}
       <div className="meters">
         <Meter label="Zustimmung" value={n.approval} tone={n.approval >= 50 ? 'good' : 'bad'} />
         <Meter label="Stabilität" value={n.stability} tone={n.stability >= 50 ? 'good' : 'bad'} />
         <Meter label="Wirtschaft" value={n.economy} />
         <Meter label="Militär" value={n.military} />
       </div>
+      {n.groups && <><h4>Bevölkerung</h4>{n.groups.map((g) => {
+        const name = GROUPS.find((x) => x.key === g.key)?.name ?? g.key;
+        return <Meter key={g.key} label={`${name} (${Math.round(g.share * 100)} %): ${moodOf(g.satisfaction)}`} value={g.satisfaction} tone={g.satisfaction >= 48 ? 'good' : 'bad'} />;
+      })}</>}
+      {!!n.laws?.length && <p>Zuletzt beschlossen: {n.laws.join(', ')}</p>}
       {warsOf(p, n.key).map((x) => <p className="nat-war" key={x.a + x.b}><Swords size={16} aria-hidden="true" /> Im Krieg mit {p.nations.find((q) => q.key === (x.a === n.key ? x.b : x.a))?.name}: {x.reason}</p>)}
       {friends.length > 0 && <p>Verbündet: {friends.join(', ')}</p>}
       {foes.length > 0 && <p>Verfeindet: {foes.join(', ')}</p>}
+    </div>
+  );
+}
+
+function Peoples({ w, onPick }: { w: World; onPick: (key: string) => void }) {
+  const all = w.politics!.nations.flatMap((n) => (n.groups ?? []).map((g) => ({ n, g, people: nationPopulation(w, n) * g.share })));
+  if (!all.length) return null;
+  const worst = [...all].sort((a, b) => a.g.satisfaction - b.g.satisfaction).slice(0, 6);
+  return (
+    <div className="nat-card">
+      <h4>Stimmung der Bevölkerung</h4>
+      {GROUPS.map((d) => {
+        const mine = all.filter((x) => x.g.key === d.key);
+        const people = mine.reduce((a, x) => a + x.people, 0);
+        const value = mine.reduce((a, x) => a + x.g.satisfaction * x.people, 0) / Math.max(1, people);
+        return <Meter key={d.key} label={`${d.name}: ${mightNumber(Math.round(people))}`} value={value} tone={value >= 48 ? 'good' : 'bad'} />;
+      })}
+      <h4>Am unzufriedensten</h4>
+      <ul className="nat-list">{worst.map(({ n, g }) => <li key={n.key + g.key}><button type="button" className="link" onClick={() => onPick(n.key)}>{n.name}: {GROUPS.find((x) => x.key === g.key)?.name}</button> – {moodOf(g.satisfaction)} ({Math.round(g.satisfaction)})</li>)}</ul>
     </div>
   );
 }
@@ -80,7 +106,7 @@ export function NationsView() {
   const p = w.politics;
   if (!p) return <p className="muted">Die Länder erscheinen, sobald die Zeit weiterläuft.</p>;
   const chosen = p.nations.find((n) => n.key === sel) ?? p.nations.find((n) => n.rulerId) ?? p.nations.find((n) => n.key === 'DE')!;
-  const news = w.events.filter((e) => e.kind === 'society' && e.importance >= 40).slice(-6).reverse();
+  const news = w.events.filter((e) => e.kind === 'society' && e.importance >= 34).slice(-10).reverse();
   return (
     <section aria-label="Länder">
       <Segments label="Karte zeigt" value={layer} options={[...LAYERS]} onChange={setLayer} />
@@ -100,6 +126,7 @@ export function NationsView() {
       </div>
       <p className="muted nat-legend">{layer === 'bloc' ? 'W westlich · O östlich · – blockfrei' : 'Rot: unter 35 · Gelb: 35 bis 54 · Grün: ab 55'} · ⚔ Krieg · ♛ von deinen Menschen regiert</p>
       <Detail w={w} n={chosen} />
+      <Peoples w={w} onPick={setSel} />
       {p.wars.length > 0 && <><h4>Laufende Kriege</h4><ul className="nat-list">{p.wars.map((x) => <li key={x.a + x.b}><Swords size={16} aria-hidden="true" /> {p.nations.find((n) => n.key === x.a)?.name} gegen {p.nations.find((n) => n.key === x.b)?.name}, seit {dateLabel(w, x.since)}</li>)}</ul></>}
       <Director />
       {news.length > 0 && <><h4>Weltgeschehen</h4><ul className="nat-list">{news.map((e) => <li key={e.id}><span className="muted">{dateLabel(w, e.week)}</span><br /><strong>{e.title}</strong><br />{e.text}</li>)}</ul></>}

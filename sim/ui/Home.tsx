@@ -2,7 +2,7 @@
 import { Plus, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { DraftPortrait } from '../viz/index';
-import { beginFromText, importText, openWorld, refreshWorlds, removeWorld } from './actions';
+import { beginFromText, beginToday, importText, openWorld, refreshWorlds, removeWorld } from './actions';
 import { ConfirmButton, Field, Sheet } from './bits';
 import { listNames } from './labels';
 import { SCENARIOS } from './scenarios';
@@ -38,6 +38,12 @@ export function Home() {
             <ul className="plain-list world-list">{worlds.map((w) => <WorldRow key={w.id} w={w} />)}</ul>
           </section>
         )}
+        <section aria-label="Welt heute">
+          <h2>Weltpolitik</h2>
+          <ul className="plain-list scenario-list">
+            <li><button type="button" className="scenario" onClick={beginToday} disabled={starting !== null}><strong>Welt heute</strong><span>Regierungen ab Januar 2027, Gesetze, Wahlen, Kriege und die Stimmung der Bevölkerung.</span><small>31 Länder, 186 Gruppen</small></button></li>
+          </ul>
+        </section>
         <section aria-label="Beispiele">
           <h2>{worlds?.length ? 'Beispiele' : 'Gleich loslegen'}</h2>
           <ul className="plain-list scenario-list">
@@ -67,7 +73,7 @@ function WorldRow({ w }: { w: WorldMeta }) {
       <button type="button" className="world-row" onClick={() => void openWorld(w.id)}>
         <span className="faces">{w.people.slice(0, 5).map((p, i) => <DraftPortrait key={i} seed={p.seed} age={p.age} gender={p.gender} size={44} />)}</span>
         <span className="grow"><strong>{w.name}</strong><small>Jahr {year}{w.week >= 52 ? `, ${Math.floor(w.week / 52)} ${w.week < 104 ? 'Jahr' : 'Jahre'} gelebt` : ''}</small>
-          <small>{names.length > 4 ? `${names.slice(0, 4).join(', ')} und ${names.length - 4} weitere` : listNames(names)}</small></span>
+          <small>{names.length === 0 ? 'Länder und Bevölkerungsgruppen' : names.length > 4 ? `${names.slice(0, 4).join(', ')} und ${names.length - 4} weitere` : listNames(names)}</small></span>
       </button>
       <div className="world-del">
         <ConfirmButton className="link" question={`„${w.name}“ endgültig löschen?`} yes="Löschen" onConfirm={() => void removeWorld(w.id)}>Löschen</ConfirmButton>

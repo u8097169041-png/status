@@ -201,7 +201,7 @@ const folk = shape({
   }), 2000),
 });
 const politics = shape({
-  nations: arr(shape({ key: string, name: string, regionKey: string, part: number, gov: lit('democracy', 'autocracy', 'monarchy'), bloc: lit('west', 'east', 'free'), military: number, leader: string, rulerId: nul(string), approval: number, stability: number, economy: number }), 300),
+  nations: arr(shape({ key: string, name: string, regionKey: string, part: number, gov: lit('democracy', 'autocracy', 'monarchy'), bloc: lit('west', 'east', 'free'), military: number, leader: string, rulerId: nul(string), approval: number, stability: number, economy: number, lean: opt(number), office: opt(string), nextVote: opt(number), groups: opt(arr(shape({ key: string, share: number, satisfaction: number }), 20)), laws: opt(arr(string, 20)) }), 300),
   relations: dict(number),
   wars: arr(shape({ a: string, b: string, since: number, intensity: number, reason: string }), 300),
   arcs: arr(shape({ story: string, nation: string, other: string, ruler: nul(string), stage: number, next: number }), 100),

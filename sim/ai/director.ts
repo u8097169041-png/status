@@ -1,13 +1,13 @@
 /** KI-Weltregie: Die KI schreibt die nächsten Wendungen der Weltlage; die Engine prüft und begrenzt sie. */
 import { living } from '../engine/core';
-import { applyWorldNews, initNations, leaderName, type WorldNews } from '../engine/nations/index';
+import { applyWorldNews, GROUPS, initNations, leaderName, type WorldNews } from '../engine/nations/index';
 import type { World } from '../engine/types';
 import { data, DATA_RULE, isBlocked, LIMITS, list, num, obj, str } from './common';
 import { askJson } from './provider';
 import { ROUTES } from './route';
 
 const MAX_NEWS = 3;
-const SYSTEM = `Du bist Spielleiter einer Weltsimulation auf Deutsch. Erfinde die nächsten ein bis ${MAX_NEWS} Ereignisse: spannend, überraschend, aber folgerichtig aus der Lage. Sie bauen aufeinander auf, betreffen Länder, Bevölkerungsgruppen und die genannten fiktiven Menschen und dürfen Gutes wie Schlimmes bringen. Regierungsnamen sind fiktiv.
+const SYSTEM = `Du bist Spielleiter einer Weltsimulation auf Deutsch. Erfinde die nächsten ein bis ${MAX_NEWS} Ereignisse: spannend, überraschend, aber folgerichtig aus der Lage. Sie bauen aufeinander auf, betreffen Länder, Bevölkerungsgruppen und die genannten fiktiven Menschen und dürfen Gutes wie Schlimmes bringen. Nenne keine wirklichen Personen; sprich von „der Regierung“. Alles ist Spiel, keine Nachricht.
 ${DATA_RULE}
 Antworte NUR mit JSON: {"news":[{"title":"kurze Schlagzeile","text":"2–3 Sätze, was geschieht und wie Gruppen darauf reagieren","valence":-100..100,"importance":30..90,"people":["p1"],"nations":[{"key":"DE","approval":-25..25,"stability":-25..25,"economy":-25..25,"casualties":0}],"war":["RU","PL"]|null,"peace":null,"relation":{"a":"US","b":"CN","delta":-40..40}|null,"personEffects":[{"who":"p1","stress":-30..30,"mood":-30..30,"health":-30..30,"reputation":-20..20}]}]}
 ${LIMITS}`;
@@ -18,7 +18,8 @@ function summary(w: World, wish: string): string {
   return data([
     `Jahr ${w.startYear + Math.floor(w.week / 52)}. Wunsch des Nutzers: ${wish || 'keiner, überrasche ihn'}`,
     'Länder (Kürzel Name, Regierung, Chef, Zustimmung/Stabilität/Wirtschaft):',
-    ...p.nations.map((n) => `${n.key} ${n.name}, ${n.gov}, ${leaderName(w, n)}, ${Math.round(n.approval)}/${Math.round(n.stability)}/${Math.round(n.economy)}`),
+    ...p.nations.map((n) => `${n.key} ${n.name}, ${n.gov}, ${leaderName(w, n)}, ${Math.round(n.approval)}/${Math.round(n.stability)}/${Math.round(n.economy)}${n.laws?.[0] ? `, zuletzt: ${n.laws[0]}` : ''}`),
+    `Unzufriedenste Gruppen: ${p.nations.flatMap((n) => (n.groups ?? []).map((g) => ({ n, g }))).sort((a, b) => a.g.satisfaction - b.g.satisfaction).slice(0, 8).map((x) => `${x.n.key} ${GROUPS.find((q) => q.key === x.g.key)?.name} ${Math.round(x.g.satisfaction)}`).join(', ')}`,
     `Kriege: ${p.wars.map((x) => `${x.a}-${x.b}`).join(', ') || 'keine'}`,
     'Menschen:', ...living(w).slice(0, 14).map((h) => `${h.id} ${h.name}, ${h.job?.title ?? h.occupation}, Machtzahl ${Math.round(h.might.total)}${h.powers.length ? `, Kräfte: ${h.powers.map((x) => x.label).join('; ')}` : ''}`),
     'Zuletzt:', ...recent,

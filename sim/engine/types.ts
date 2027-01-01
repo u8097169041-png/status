@@ -229,7 +229,12 @@ export interface Nation {
   gov: 'democracy' | 'autocracy' | 'monarchy'; bloc: 'west' | 'east' | 'free';
   military: number; leader: string; rulerId: Id | null; // Herrschende aus der Simulation
   approval: number; stability: number; economy: number; // je 0..100
+  lean?: number; // -2 links … 2 rechts
+  office?: string; // wirkliche Regierung laut Ausgangslage; verschwindet beim ersten Machtwechsel
+  nextVote?: number; // Woche der nächsten Wahl
+  groups?: PopGroup[]; laws?: string[];
 }
+export interface PopGroup { key: string; share: number; satisfaction: number }
 export interface War { a: string; b: string; since: number; intensity: number; reason: string }
 export interface Arc { story: string; nation: string; other: string; ruler: Id | null; stage: number; next: number }
 export interface Politics { nations: Nation[]; relations: Record<string, number>; wars: War[]; arcs: Arc[] }

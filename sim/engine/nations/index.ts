@@ -8,6 +8,10 @@ import { populationLoss } from '../globe/index';
 import type { Id, Politics, Nation, Person, War, World } from '../types';
 import { LEADERS, NATIONS } from './data';
 import { arcsTick } from './arcs';
+import { groupApproval, groupTick, lawTick, makeGroups } from './society';
+import { TODAY } from './today';
+
+export * from './society';
 
 export * from './news';
 export const SPAN = 4;
@@ -42,7 +46,23 @@ export function initNations(w: World): Politics {
     const part = Math.min((mio * 1e6) / Math.max(region.population, people2025(regionKey) * 1.05e6), 0.97);
     return { key, name, regionKey, part, gov, bloc, military, leader: newLeader(r), rulerId: null, approval: Math.round(40 + r() * 20), stability: Math.round(clamp(region.stability + (gov === 'democracy' ? 6 : -4) + r() * 10 - 5)), economy: Math.round(45 + r() * 12) };
   });
-  return (w.politics = { nations, relations: {}, wars: [], arcs: [] });
+  const pol: Politics = (w.politics = { nations, relations: {}, wars: [], arcs: [] });
+  // Neue, heutige Welt: wirkliche Ausgangslage statt erfundener Werte
+  const today = w.week === 0 && w.startYear === 2027 && w.era === 'modern';
+  for (const n of nations) {
+    const t = TODAY.find((x) => x[0] === n.key)!;
+    n.lean = today ? t[2] : Math.round(r() * 4 - 2);
+    if (today) { n.office = t[1]; n.approval = t[4]; if (t[3] !== null) n.nextVote = t[3]; }
+    n.groups = makeGroups(n, r);
+    if (today) n.approval = Math.round(groupApproval(n));
+  }
+  if (today) {
+    const at = (k: string) => nationOf(pol, k)!;
+    for (const [a, b, v] of [['US', 'IR', -85], ['IL', 'IR', -90], ['US', 'CN', -55], ['IN', 'PK', -65], ['KP', 'KR', -75], ['RU', 'DE', -70], ['CN', 'JP', -50], ['US', 'IL', 60]] as const) setRelation(pol, at(a), at(b), v);
+    pol.wars.push({ a: 'RU', b: 'UA', since: -254, intensity: 65, reason: 'der russische Angriff auf die Ukraine seit Februar 2022' });
+    setRelation(pol, at('RU'), at('UA'), -95);
+  }
+  return pol;
 }
 
 /** Wer von den simulierten Menschen regiert welches Land? */
@@ -58,7 +78,8 @@ function syncRulers(w: World, p: Politics) {
     if (id && area && areaPopulation(w, area) > 0) n.approval = Math.round(mean(area, 'support'));
   }
 }
-export const leaderName = (w: World, n: Nation): string => (n.rulerId ? (w.people[n.rulerId]?.name ?? n.leader) : n.leader);
+/** Wirklichen Personen wird nichts Erfundenes zugeschrieben: Ereignisse sprechen dann von „die Regierung“. */
+export const leaderName = (w: World, n: Nation): string => (n.rulerId ? (w.people[n.rulerId]?.name ?? n.leader) : n.office ? `die Regierung von ${n.name}` : n.leader);
 
 export function endWar(w: World, p: Politics, war: War, text?: string) {
   const a = nationOf(p, war.a)!, b = nationOf(p, war.b)!;
@@ -124,26 +145,35 @@ function homeTick(w: World, p: Politics, n: Nation) {
   const r = dice(w, n.key);
   const region = w.globe.regions.find((x) => x.key === n.regionKey)!;
   n.economy = clamp(n.economy + (50 - n.economy) * 0.03 + (r() - 0.5) * 4 * w.settings.chance);
-  if (!n.rulerId) n.approval = clamp(n.approval + (50 + (n.economy - 50) * 0.7 + (n.stability - 55) * 0.3 - n.approval) * 0.08 + (r() - 0.5) * 5 * w.settings.chance);
+  n.lean ??= Math.round(r() * 4 - 2);
+  n.groups ??= makeGroups(n, r);
+  groupTick(w, n, warsOf(p, n.key).length > 0, r);
+  if (!n.rulerId) n.approval = clamp(groupApproval(n));
   n.stability = clamp(n.stability + (region.stability + (n.approval - 50) * 0.4 - n.stability) * 0.05);
   if (n.rulerId) return;
-  const term = (w.week + hash(n.key)) % (4 * WEEKS) < SPAN;
+  lawTick(w, p, n, r, n.office ? 'Die Regierung' : n.leader);
+  const term = n.nextVote !== undefined ? w.week >= n.nextVote : (w.week + hash(n.key)) % (4 * WEEKS) < SPAN;
   if (n.gov === 'democracy' && term && w.week > 26) {
     const stays = r() < 1 / (1 + Math.exp((48 - n.approval) / 6));
-    const old = n.leader;
+    const old = n.office ? 'Die bisherige Regierung' : n.leader;
+    if (n.nextVote !== undefined) n.nextVote += 4 * WEEKS;
     if (!stays) {
       n.leader = newLeader(r);
-      n.approval = 56;
+      delete n.office;
+      n.lean = clamp(n.lean! + (n.lean! > 0 ? -1 : n.lean! < 0 ? 1 : r() < 0.5 ? -1 : 1) * (1 + Math.floor(r() * 2)), -2, 2);
+      for (const g of n.groups!) g.satisfaction = clamp(g.satisfaction + 14);
+      n.approval = clamp(groupApproval(n));
       if (r() < 0.15) n.bloc = pickOf(r, ['west', 'east', 'free'] as const);
     }
-    addEvent(w, { kind: 'society', who: [], importance: stays ? 24 : 44, valence: 10, title: `Wahl in ${n.name}`, text: stays ? `${old} wird im Amt bestätigt.` : `${old} wird abgewählt. ${n.leader} übernimmt.` });
+    addEvent(w, { kind: 'society', who: [], importance: stays ? 24 : 44, valence: 10, title: `Wahl in ${n.name}`, text: stays ? `${old} wird im Amt bestätigt.` : `${old} wird abgewählt. ${n.leader} bildet eine neue Regierung ${['weit links', 'links der Mitte', 'der Mitte', 'rechts der Mitte', 'weit rechts'][n.lean! + 2]}.` });
   } else if (n.approval < 34 && n.stability < 42 && r() < 0.06 * w.settings.chance) {
-    const old = n.leader;
+    const old = n.office ? 'Die bisherige Regierung' : n.leader;
+    delete n.office;
     n.leader = newLeader(r);
     n.gov = n.gov === 'democracy' ? 'autocracy' : r() < 0.55 ? 'democracy' : 'autocracy';
     n.approval = 55;
     n.stability = clamp(n.stability - 12);
-    addEvent(w, { kind: 'society', who: [], importance: 68, valence: -35, title: `Umsturz in ${n.name}`, text: `${old} flieht. ${n.leader} übernimmt die Macht${n.gov === 'democracy' ? ' und verspricht freie Wahlen' : ' und verhängt das Kriegsrecht'}.` });
+    addEvent(w, { kind: 'society', who: [], importance: 68, valence: -35, title: `Umsturz in ${n.name}`, text: `${old} wird gestürzt. ${n.leader} übernimmt die Macht${n.gov === 'democracy' ? ' und verspricht freie Wahlen' : ' und verhängt das Kriegsrecht'}.` });
     for (const x of warsOf(p, n.key)) endWar(w, p, x, `Die neue Führung in ${n.name} stellt den Kampf ein.`);
   }
 }
